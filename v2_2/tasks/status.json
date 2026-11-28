@@ -57,8 +57,10 @@
     },
     "V22-T7": {
       "owner": "Shabaz",
-      "state": "TODO",
-      "evidence": null
+      "state": "IN_PROGRESS",
+      "evidence": null,
+      "startedBy": "Shabaz",
+      "startedOn": "2026-11-28"
     },
     "V22-T8": {
       "owner": "Danish",
