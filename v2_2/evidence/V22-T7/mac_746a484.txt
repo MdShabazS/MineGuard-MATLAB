@@ -1,0 +1,123 @@
+V22-T7 short satellite tests on Mac (Shabaz), 26.2.0.3433840 (R2026b) Update 1, main 746a484
+Command: V22-T7.md step 2 (10 test files)
+
+testV22SatellitePreview    passed  15 failed 0 incomplete 0
+testV22MissionOverlay      passed   9 failed 0 incomplete 0
+testV22SatelliteTab        passed   7 failed 0 incomplete 0
+testV22CutFill             passed  17 failed 0 incomplete 0
+testV22EvaluationStats     passed  11 failed 0 incomplete 0
+testV22Wording             passed   2 failed 0 incomplete 0
+testV22CutFillMath         passed  10 failed 0 incomplete 0
+testV22Geo                 passed  15 failed 0 incomplete 0
+testV22FieldSurvey         passed   6 failed 0 incomplete 0
+testV22Relief              passed  10 failed 0 incomplete 0
+
+TOTAL 102 PASSED 102 FAILED 0 INCOMPLETE 0 (337 s)
+
+table(r):
+                                           <strong>Name</strong>                                            <strong>Passed</strong>    <strong>Failed</strong>    <strong>Incomplete</strong>    <strong>Duration</strong> 
+    <strong>___________________________________________________________________________________</strong>    <strong>______</strong>    <strong>______</strong>    <strong>__________</strong>    <strong>_________</strong>
+
+    {'testV22SatellitePreview/testSiteFileIsTheConfirmedBitmAnchor'                   }    true      false       false        0.090025
+    {'testV22SatellitePreview/testSiteFileThatAllowsImageryOrLacksAnchorIsRejected'   }    true      false       false        0.054871
+    {'testV22SatellitePreview/testSatelliteRequestsOnlyWorldImageryMetadata'          }    true      false       false        0.016883
+    {'testV22SatellitePreview/testOfflineShowsUnavailableWithPinnedSiteCredits'       }    true      false       false        0.018089
+    {'testV22SatellitePreview/testEmptyOrMalformedMetadataFailsClosed'                }    true      false       false         0.01556
+    {'testV22SatellitePreview/testOtherBasemapsDoNotQueryMetadataOrGuessSources'      }    true      false       false        0.019304
+    {'testV22SatellitePreview/testPreviewOpensAtBitmWithBannerAndCreditsOutsideTheMap'}    true      false       false         0.66072
+    {'testV22SatellitePreview/testLiveCreditKeepsTheSitePrefixAndFullSourceList'      }    true      false       false       0.0091632
+    {'testV22SatellitePreview/testPreviewRejectsInvalidSiteBeforeGraphics'            }    true      false       false        0.033955
+    {'testV22SatellitePreview/testRoundTripCoversTheWholeViewWindow'                  }    true      false       false        0.010176
+    {'testV22SatellitePreview/testOfflinePreviewStillOpensAndSaysUnavailable'         }    true      false       false         0.08547
+    {'testV22SatellitePreview/testDarkAndLightThemes'                                 }    true      false       false         0.12135
+    {'testV22SatellitePreview/testThirtyOpenCloseCyclesLeaveNothingBehind'            }    true      false       false          12.889
+    {'testV22SatellitePreview/testClosingTheWindowUpdatesTheState'                    }    true      false       false        0.051205
+    {'testV22SatellitePreview/testNoImageryFilesInV22'                                }    true      false       false        0.031422
+    {'testV22MissionOverlay/testLayersDrawnAndVerticesRoundTrip'                      }    true      false       false         0.51082
+    {'testV22MissionOverlay/testVirtualLabelsNoForbiddenWordsAndLegend'               }    true      false       false         0.26748
+    {'testV22MissionOverlay/testTruthLeakAndClosedPreviewRejected'                    }    true      false       false         0.15583
+    {'testV22MissionOverlay/testUpdateMatchesEngineSnapshot'                          }    true      false       false         0.43704
+    {'testV22MissionOverlay/testSyncFromPoseLog'                                      }    true      false       false         0.33656
+    {'testV22MissionOverlay/testBindEngineAndSafeAfterDelete'                         }    true      false       false         0.22831
+    {'testV22MissionOverlay/testUpdateIsFast'                                         }    true      false       false         0.18593
+    {'testV22MissionOverlay/testDeleteRemovesGraphicsKeepsPreview'                    }    true      false       false        0.090786
+    {'testV22MissionOverlay/testReviewFixes'                                          }    true      false       false          0.2286
+    {'testV22SatelliteTab/testButtonsInSetupAndNothingOpensAtStart'                   }    true      false       false           5.549
+    {'testV22SatelliteTab/testOfflineFallbackOnBasemapFailure'                        }    true      false       false          4.6055
+    {'testV22SatelliteTab/testOverlayFollowsResetAndNewRun'                           }    true      false       false          31.106
+    {'testV22SatelliteTab/testCutFillAndReliefButtons'                                }    true      false       false          98.539
+    {'testV22SatelliteTab/testTenOpenCloseCyclesLeaveNothing'                         }    true      false       false          27.826
+    {'testV22SatelliteTab/testWindowCloseExternalDeleteAndSetupClose'                 }    true      false       false          2.5555
+    {'testV22SatelliteTab/testReplayFollowsTheReplayedMission'                        }    true      false       false          28.969
+    {'testV22CutFill/testShortSimulatedSurveyGivesAGriddedSurface'                    }    true      false       false          6.1323
+    {'testV22CutFill/testPanelMatchesTheMaths'                                        }    true      false       false          2.3147
+    {'testV22CutFill/testSlopeHeadingAndBestFit'                                      }    true      false       false           1.605
+    {'testV22CutFill/testOverlayContoursAndProfileControls'                           }    true      false       false          1.7937
+    {'testV22CutFill/testDrawToolAndInvalidOutline'                                   }    true      false       false          2.9366
+    {'testV22CutFill/testZoomFramesTheField'                                          }    true      false       false          2.6215
+    {'testV22CutFill/testLabelsAreSimulatedAndNothingForbidden'                       }    true      false       false          1.4654
+    {'testV22CutFill/testTenOpenCloseCyclesLeaveNothingBehind'                        }    true      false       false          10.702
+    {'testV22CutFill/testComputeAndRedrawTime'                                        }    true      false       false          1.4908
+    {'testV22CutFill/testNoImageryFilesInV22'                                         }    true      false       false        0.033848
+    {'testV22CutFill/testColoursCutRedFillBlueCentredOnZero'                          }    true      false       false          1.3835
+    {'testV22CutFill/testCellsWithoutSurveyDataAreExcludedAndReported'                }    true      false       false          1.2521
+    {'testV22CutFill/testLegendAndCellsFollowZoom'                                    }    true      false       false          2.1234
+    {'testV22CutFill/testSurveyAreaIsShownAndOutsideOutlineExplained'                 }    true      false       false         0.58889
+    {'testV22CutFill/testMapPansAndZoomsExceptWhileDrawing'                           }    true      false       false          2.2623
+    {'testV22CutFill/testReliefAndSoilLayers'                                         }    true      false       false           2.076
+    {'testV22CutFill/testReliefRadiusRejectedBeforeAnyChange'                         }    true      false       false          1.2752
+    {'testV22EvaluationStats/testZeroSuccessesUsesClosedForm'                         }    true      false       false         0.16317
+    {'testV22EvaluationStats/testAllSuccessesUsesClosedForm'                          }    true      false       false        0.010314
+    {'testV22EvaluationStats/testFiveOfTenMatchesReference'                           }    true      false       false       0.0088985
+    {'testV22EvaluationStats/testIntervalCoversPointEstimate'                         }    true      false       false       0.0053125
+    {'testV22EvaluationStats/testInvalidCountsError'                                  }    true      false       false         0.11473
+    {'testV22EvaluationStats/testZeroFalseAlarmsStillHasUpperBound'                   }    true      false       false        0.011547
+    {'testV22EvaluationStats/testManyFalseAlarmsBracketRate'                          }    true      false       false       0.0055385
+    {'testV22EvaluationStats/testCurveIsMonotone'                                     }    true      false       false         0.02086
+    {'testV22EvaluationStats/testAllFalseAlarmsGiveZeroDetection'                     }    true      false       false        0.012192
+    {'testV22EvaluationStats/testNoTargetsGivesNaNDetection'                          }    true      false       false       0.0081684
+    {'testV22EvaluationStats/testEmptyEventsGiveSinglePoint'                          }    true      false       false        0.023915
+    {'testV22Wording/testStandardWordingSaysSuspectedAndSimulation'                   }    true      false       false        0.046713
+    {'testV22Wording/testNoForbiddenWordInUserVisibleStrings'                         }    true      false       false          0.2591
+    {'testV22CutFillMath/testFitPlaneRecoversTiltedPlane'                             }    true      false       false        0.068198
+    {'testV22CutFillMath/testPlaneFromSlopeRoundTrip'                                 }    true      false       false        0.036056
+    {'testV22CutFillMath/testFlatRectangleCut'                                        }    true      false       false        0.033193
+    {'testV22CutFillMath/testConeVolume'                                              }    true      false       false        0.071103
+    {'testV22CutFillMath/testBumpAndDipBalance'                                       }    true      false       false        0.030497
+    {'testV22CutFillMath/testClipConcaveLShapeAndNaN'                                 }    true      false       false       0.0068747
+    {'testV22CutFillMath/testValidateOutlineErrors'                                   }    true      false       false        0.067391
+    {'testV22CutFillMath/testValidateOutlineOrientationAndClosing'                    }    true      false       false        0.043339
+    {'testV22CutFillMath/testProfileOnTiltedPlane'                                    }    true      false       false        0.049951
+    {'testV22CutFillMath/testFitPlaneTooFewCells'                                     }    true      false       false        0.043028
+    {'testV22Geo/testZeroOffsetIsExplicitAnchor'                                      }    true      false       false        0.042673
+    {'testV22Geo/testEastNorthAndAltitudeSigns'                                       }    true      false       false       0.0099667
+    {'testV22Geo/testDeterministicAndVectorized'                                      }    true      false       false        0.014139
+    {'testV22Geo/testPlaceholderOriginRejected'                                       }    true      false       false         0.01465
+    {'testV22Geo/testPolarAndDatelineOriginsRejected'                                 }    true      false       false        0.023748
+    {'testV22Geo/testTooLargeExtentRejected'                                          }    true      false       false        0.018829
+    {'testV22Geo/testNearNullGeographicAnchorRejected'                                }    true      false       false        0.053818
+    {'testV22Geo/testExtremeVerticalOffsetRejected'                                   }    true      false       false        0.010787
+    {'testV22Geo/testAnchorJustBeyondPlaceholderAccepted'                             }    true      false       false        0.007252
+    {'testV22Geo/testVerticalOffsetLimitIsInclusive'                                  }    true      false       false        0.011867
+    {'testV22Geo/testRoundTripWithinOneCentimetre'                                    }    true      false       false        0.020156
+    {'testV22Geo/testAnchorMapsToOrigin'                                              }    true      false       false       0.0017795
+    {'testV22Geo/testInversePlaceholderOriginRejected'                                }    true      false       false        0.013714
+    {'testV22Geo/testInverseEmptyInput'                                               }    true      false       false        0.035273
+    {'testV22Geo/testHundredMetresEastLongitudeChange'                                }    true      false       false        0.015085
+    {'testV22FieldSurvey/testPlanFromADrawnFieldAndPanZoomOutsideDrawing'             }    true      false       false          2.7593
+    {'testV22FieldSurvey/testNonConvexAndTooLargeFieldsAreExplained'                  }    true      false       false          1.9828
+    {'testV22FieldSurvey/testFullSmallSurveyShowsHollowSuspectedMarksAndHidesTruth'   }    true      false       false          63.513
+    {'testV22FieldSurvey/testLabelsWordingAndNoExport'                                }    true      false       false          1.6385
+    {'testV22FieldSurvey/testNoImageryFilesInV22'                                     }    true      false       false        0.014921
+    {'testV22FieldSurvey/testReviewFixes'                                             }    true      false       false          1.1747
+    {'testV22Relief/testReliefTiltedPlaneNoiseHasNoAnomaly'                           }    true      false       false         0.42487
+    {'testV22Relief/testReliefFlatPlaneNoFeatures'                                    }    true      false       false         0.33713
+    {'testV22Relief/testReliefCraterFound'                                            }    true      false       false         0.30703
+    {'testV22Relief/testReliefTrenchIsLinear'                                         }    true      false       false         0.27633
+    {'testV22Relief/testReliefSmallPitIsFoxholeSize'                                  }    true      false       false         0.28321
+    {'testV22Relief/testReliefRaisedRidgeIsBerm'                                      }    true      false       false         0.27235
+    {'testV22Relief/testReliefNaNCellsStayNaN'                                        }    true      false       false         0.26765
+    {'testV22Relief/testReliefRadiusMustExceedCell'                                   }    true      false       false        0.055147
+    {'testV22Relief/testReliefLabelsSayIndirectEvidenceSimulation'                    }    true      false       false         0.27496
+    {'testV22Relief/testFoxholeBowlFoundWhereverItSitsOnTheGrid'                      }    true      false       false         0.86672
+
