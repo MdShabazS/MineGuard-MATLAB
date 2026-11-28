@@ -113,7 +113,8 @@
       "kind": "TEST",
       "dependsOn": [
         "V22-T6",
-        "V22-T13"
+        "V22-T13",
+        "V22-T14"
       ],
       "title": "Windows acceptance, guide demo script and V2.2 release record",
       "evidence": "v2_2/evidence/V22-T8.md",
@@ -206,6 +207,21 @@
         "LOCK & TAKE OFF runs the real pipeline (MissionEngine, SensorSystem with private surface features, frozen AnomalyDetector); live RGB, thermal and LiDAR data, camera footprints, accumulated LiDAR point cloud and telemetry",
         "Suspected anomalies mapped in 3D with the standard wording; synthetic targets and T10 statistics only behind the evaluation toggle",
         "Opened from the V2.1 Mission Setup BITM VIEWS section; SIMULATION/VIRTUAL labels; no real imagery; tests on the owner's machine (Windows in V22-T8)"
+      ]
+    },
+    "V22-T14": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T13"
+      ],
+      "title": "3D mission world refined for an international presentation: guided planning, live orthomosaic map, cleaner 3D",
+      "evidence": "v2_2/evidence/V22-T14.md",
+      "acceptance": [
+        "Guided steps: draw the survey (zig-zag) area on a top-down map with live route preview, set take-off, grid from altitude and overlap with GSD shown, then Start",
+        "Live orthomosaic: the simulated RGB frames are projected onto the field with the exact camera model as the drone flies (map builds under the drone)",
+        "Cleaner 3D: studio look, drone with spinning rotors and ground shadow, suspected anomalies as score-coloured pins, progress and time left",
+        "Same real pipeline, wording, truth-behind-evaluation and display-filter rules as V22-T13; tests on the owner's machine (Windows in V22-T8)"
       ]
     }
   }
