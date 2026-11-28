@@ -25,6 +25,7 @@ classdef MissionWorld3D < handle
         Frustum = []; FootRGB = []; FootThermal = []; Cloud = []; Scan = []; Coverage = gobjects(0); Marks = gobjects(0)
         TruthMarks = gobjects(0); ImRGB = []; ImThermal = []; ImLidar = []
         Events = []                            % public suspected events (last read)
+        ShownMarks = 0                         % suspected marks passing the display filter
         Ticks = 0; CoverageFraction = 0; CloudPoints = 0; LastTimings = struct()
         Evaluation = []                        % PRIVATE statistics, filled after the run; shown only with Evaluation on
         Camera (1,1) string = "Orbit"
@@ -219,7 +220,7 @@ classdef MissionWorld3D < handle
             for k = 1:height(T)
                 tag = "T" + k; if T.matched(k), tag = tag + " ✓"; end
                 obj.TruthMarks(end+1) = text(ax, T.x_east_m(k), T.y_north_m(k), z(k) + 1.8, tag, 'Color', [0.2 1 0.35], ...
-                    'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center', 'PickableParts', 'none'); %#ok<AGROW>
+                    'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center', 'PickableParts', 'none');
             end
             obj.updateResultText(true);
         end
@@ -268,7 +269,7 @@ classdef MissionWorld3D < handle
                 'VerticalAlignment', 'top', 'WordWrap', 'on');
             leg = uilabel(right, 'Text', sprintf(['3D: yellow star = VIRTUAL take-off pad · orange = VIRTUAL field · cyan = planned route\n', ...
                 'white lines = RGB camera frustum · blue/red = RGB/thermal footprints · dots = simulated LiDAR cloud\n', ...
-                'red rings = SUSPECTED anomaly (SIMULATION) · green × = SYNTHETIC target (evaluation only)']), ...
+                'red rings = SUSPECTED anomaly (SIMULATION) · green × = SYNTHETIC target (evaluation only) · drone drawn 6× size']), ...
                 'FontColor', [0.75 0.82 0.9], 'FontSize', 11, 'WordWrap', 'on', 'VerticalAlignment', 'top');
             leg.Layout.Row = 3;
             obj.ResultText = uilabel(right, 'Text', 'Results appear after the flight.', 'FontColor', fg, 'FontSize', 12, ...
@@ -313,9 +314,13 @@ classdef MissionWorld3D < handle
             C.evaluation = obj.place(uicheckbox(p, 'Text', 'Evaluation', 'Enable', 'off', 'FontColor', fg, ...
                 'ValueChangedFcn', @(src, ~) obj.guard(@() obj.setEvaluation(src.Value))), 8, 3);
             C.again = obj.place(uibutton(p, 'Text', 'New plan', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.newPlan())), 8, 4);
-            C.lidar = obj.place(uicheckbox(p, 'Text', 'LiDAR point cloud', 'Value', true, 'FontColor', fg, ...
-                'ValueChangedFcn', @(src, ~) obj.showCloud(src.Value)), 9, [1 2]);
-            lab('Drone drawn 6x size for visibility', 9, [3 4]);
+            C.lidar = obj.place(uicheckbox(p, 'Text', 'LiDAR cloud', 'Value', true, 'FontColor', fg, ...
+                'ValueChangedFcn', @(src, ~) obj.showCloud(src.Value)), 9, 1);
+            C.inField = obj.place(uicheckbox(p, 'Text', 'Inside field only', 'Value', false, 'FontColor', fg, ...
+                'ValueChangedFcn', @(~, ~) obj.redrawMarks()), 9, 2);
+            lab('Min score', 9, 3);
+            C.minScore = obj.place(uislider(p, 'Limits', [0 1], 'Value', 0, 'MajorTicks', [], 'MinorTicks', [], ...
+                'ValueChangedFcn', @(~, ~) obj.redrawMarks()), 9, 4);
             obj.Controls = C;
         end
 
@@ -598,16 +603,33 @@ classdef MissionWorld3D < handle
             same = numel(obj.Events) == n && (n == 0 || isequal([obj.Events.x_est_m], [ev.x_est_m]));
             obj.Events = ev;
             if same && ~isempty(obj.Marks), return; end
-            obj.clearMarks(); ax = obj.Axes3D; th = linspace(0, 2 * pi, 30);
-            for k = 1:n
+            obj.redrawMarks();
+        end
+
+        function redrawMarks(obj)
+            %REDRAWMARKS Draw the suspected marks that pass the DISPLAY filter (score, inside field). The detector and
+            %   the event list are not changed; the HUD and results always give the full count.
+            obj.clearMarks(); ev = obj.Events; n = numel(ev);
+            if n == 0, return; end
+            ax = obj.Axes3D; th = linspace(0, 2 * pi, 30); C = obj.Controls;
+            keep = [ev.model_score]' >= C.minScore.Value;
+            if C.inField.Value && size(obj.Corners, 1) >= 3
+                keep = keep & inpolygon([ev.x_est_m]', [ev.y_est_m]', obj.Corners(:, 1), obj.Corners(:, 2));
+            end
+            idx = find(keep)'; showLabels = numel(idx) <= 30;
+            for k = idx
                 x = ev(k).x_est_m; y = ev(k).y_est_m; z = obj.zAt(x, y); r = 0.7 + 0.8 * min(max(ev(k).model_score, 0), 1);
                 obj.Marks(end+1) = plot3(ax, x + r * cos(th), y + r * sin(th), z + 0.18 + 0 * th, '-', 'Color', [1 0.15 0.15], 'LineWidth', 2.2, ...
                     'PickableParts', 'none');
                 obj.Marks(end+1) = plot3(ax, [x x], [y y], [z z + 2.4], '-', 'Color', [1 0.15 0.15 0.7], 'LineWidth', 1.2, 'PickableParts', 'none');
-                obj.Marks(end+1) = text(ax, x, y, z + 2.9, "S" + k, 'Color', [1 0.6 0.6], 'FontSize', 8, 'FontWeight', 'bold', ...
-                    'HorizontalAlignment', 'center', 'PickableParts', 'none');
+                if showLabels
+                    obj.Marks(end+1) = text(ax, x, y, z + 2.9, "S" + k, 'Color', [1 0.6 0.6], 'FontSize', 8, 'FontWeight', 'bold', ...
+                        'HorizontalAlignment', 'center', 'PickableParts', 'none');
+                end
             end
-            if n > 0, obj.Marks(1).DisplayName = 'SUSPECTED anomaly (SIMULATION)'; end
+            if ~isempty(obj.Marks), obj.Marks(1).DisplayName = 'SUSPECTED anomaly (SIMULATION)'; end
+            obj.ShownMarks = numel(idx);
+            if obj.Phase == "DONE", obj.updateResultText(obj.Controls.evaluation.Value); end
         end
 
         function clearMarks(obj)
@@ -654,7 +676,7 @@ classdef MissionWorld3D < handle
         function updateResultText(obj, withEval)
             if obj.Phase ~= "DONE", return; end
             w = mgv22.wording(); n = numel(obj.Events);
-            txt = sprintf('%d suspected anomalies (red rings) · RGB coverage of the field %.0f %%. %s', n, 100 * obj.CoverageFraction, w.suspected);
+            txt = sprintf('%d suspected anomalies (showing %d with the display filter) · RGB coverage of the field %.0f %%. %s', n, obj.ShownMarks, 100 * obj.CoverageFraction, w.suspected);
             if n == 0, txt = txt + " " + w.no_detection; end
             if withEval && ~isempty(obj.Evaluation)
                 E = obj.Evaluation;
