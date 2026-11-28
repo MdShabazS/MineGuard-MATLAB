@@ -1,5 +1,7 @@
 # MineGuard V2.3: 3D mission world (planned)
 
+**Update 2026-11-29:** for Shabaz's demo, V23-T1 to T3 are pulled forward into **V22-T13** (3D mission world). V2.3 keeps whatever is left after T13.
+
 **Status:** planned, not started. V2.3 starts when **V22-T8** (V2.2 Windows acceptance and release) is DONE on `main`. Until then this folder holds only the plan.
 
 **Goal:** a game-style 3D view of the VIRTUAL survey field. You set the take-off point and the survey grid in 3D, watch the simulated drone fly and scan, then see suspected marks and the evaluation, all on the same V2.1 pipeline (engine, simulated sensors, frozen detector, private targets, T10 statistics). The look borrows generic open-world map patterns (waypoints, route line, minimap, camera modes, HUD), not any game's map or art.

@@ -77,3 +77,7 @@ Shabaz asked for a game-style 3D world, with an open-world map as the reference,
 - **Game references:** only generic open-world map patterns are borrowed, not any game's map or art.
 - **Timing:** Shabaz chose to do it as **V2.3 after V22-T8**, so the V2.2 release is not delayed.
 - **Owners:** V23-T1 to T3 Shabaz, V23-T4 Danish.
+
+## 2026-11-29 — 3D mission world pulled forward as V22-T13
+
+Shabaz rejected the 3D preview as unrealistic. It showed a dot for the drone and no sensor data. With a demo the next day, he asked for the realistic version now: plan the route, take off, live sensors, suspected map. **V22-T13** is added (owner Shabaz, depends on V22-T6), and **V22-T8 now also depends on V22-T13**, so the Windows acceptance covers it. It uses the real V2.1 pipeline; labels, wording and evaluation rules are unchanged.

@@ -112,7 +112,8 @@
       "owner": "Danish",
       "kind": "TEST",
       "dependsOn": [
-        "V22-T6"
+        "V22-T6",
+        "V22-T13"
       ],
       "title": "Windows acceptance, guide demo script and V2.2 release record",
       "evidence": "v2_2/evidence/V22-T8.md",
@@ -189,6 +190,22 @@
         "Optional before/after surface comparison showing simulated flood or landslide soil movement ('where mines could have moved')",
         "Labelled 'INDIRECT EVIDENCE - relief anomaly (SIMULATION)'; never a mine detector or hazard score",
         "Tests on the owner's machine (Windows covered by V22-T8)"
+      ]
+    },
+    "V22-T13": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T6"
+      ],
+      "title": "3D mission world: plan the route, take off and watch the live simulated sensors scan and map suspected anomalies",
+      "evidence": "v2_2/evidence/V22-T13.md",
+      "acceptance": [
+        "3D VIRTUAL field from the V2.1 world (terrain, rocks, bushes, landmarks) with a 3D quadcopter model, not a marker",
+        "The operator sets the take-off point and the field corners by clicking the terrain, and the grid (altitude, spacing, heading, speed); validated with mgv21.scenario.validateSurvey",
+        "LOCK & TAKE OFF runs the real pipeline (MissionEngine, SensorSystem with private surface features, frozen AnomalyDetector); live RGB, thermal and LiDAR data, camera footprints, accumulated LiDAR point cloud and telemetry",
+        "Suspected anomalies mapped in 3D with the standard wording; synthetic targets and T10 statistics only behind the evaluation toggle",
+        "Opened from the V2.1 Mission Setup BITM VIEWS section; SIMULATION/VIRTUAL labels; no real imagery; tests on the owner's machine (Windows in V22-T8)"
       ]
     }
   }
