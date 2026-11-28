@@ -81,3 +81,7 @@ Shabaz asked for a game-style 3D world, with an open-world map as the reference,
 ## 2026-11-29 — 3D mission world pulled forward as V22-T13
 
 Shabaz rejected the 3D preview as unrealistic. It showed a dot for the drone and no sensor data. With a demo the next day, he asked for the realistic version now: plan the route, take off, live sensors, suspected map. **V22-T13** is added (owner Shabaz, depends on V22-T6), and **V22-T8 now also depends on V22-T13**, so the Windows acceptance covers it. It uses the real V2.1 pipeline; labels, wording and evaluation rules are unchanged.
+
+## 2026-11-29 — V22-T14 3D mission world refinement
+
+Shabaz judged T13 not good enough for an international presentation. **V22-T14** (owner Shabaz, depends on V22-T13) adds guided planning, a live orthomosaic from the simulated RGB camera, and cleaner 3D. **V22-T8 also depends on V22-T14.**

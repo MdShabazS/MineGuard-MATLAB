@@ -19,6 +19,7 @@ I'm Danish, let's do V22-T8
 | V22-T10 | Shabaz | [V22-T10.md](V22-T10.md) |
 | V22-T11 | Shabaz | [V22-T11.md](V22-T11.md) |
 | V22-T12 | Shabaz | [V22-T12.md](V22-T12.md) |
+| V22-T14 | Shabaz | [V22-T14.md](V22-T14.md) |
 | V22-T13 | Shabaz | [V22-T13.md](V22-T13.md) |
 | V22-T6 | Shabaz | [V22-T6.md](V22-T6.md) |
 | V22-T7 | Shabaz | [V22-T7.md](V22-T7.md) |
