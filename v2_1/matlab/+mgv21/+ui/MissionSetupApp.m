@@ -321,7 +321,7 @@ classdef MissionSetupApp < handle
             body = uigridlayout(outer, [1 2], 'ColumnWidth', {380, '1x'}, 'RowHeight', {'1x'}, 'Padding', 0, 'ColumnSpacing', 6, 'BackgroundColor', t.bg);
             body.Layout.Row = 2;
 
-            rows = {22, 22, 64, 22, 22, 22, 22, 22, 22, 120, 22, 22, 22, 22, 22, 22, 22, 26, 22, 34, 22, 22, 22, 22, 22, 22, 22, 22, 48, 34, 22, 56};
+            rows = {22, 22, 64, 22, 22, 22, 22, 22, 22, 120, 22, 22, 22, 22, 22, 22, 22, 26, 22, 34, 22, 22, 22, 22, 22, 22, 22, 22, 48, 34, 22, 86};
             g = uigridlayout(body, [numel(rows) 2], 'RowHeight', rows, 'ColumnWidth', {150, '1x'}, 'Padding', [6 6 6 6], ...
                 'RowSpacing', 3, 'ColumnSpacing', 6, 'Scrollable', 'on', 'BackgroundColor', t.panel);
             g.Layout.Column = 1;

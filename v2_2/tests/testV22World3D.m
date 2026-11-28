@@ -1,0 +1,119 @@
+function tests = testV22World3D
+%TESTV22WORLD3D V22-T13: 3D mission world. Plan from terrain clicks, a short real flight with live sensor data,
+%   suspected marks, truth hidden until evaluation, wording, the V2.1 button and no leftovers. Hidden windows.
+tests = functiontests(localfunctions);
+end
+
+function setupOnce(tc)
+root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+for p = {fullfile(root, 'v2', 'matlab'), fullfile(root, 'v2', 'enhancements'), fullfile(root, 'v2_1', 'matlab'), fullfile(root, 'v2_2', 'matlab')}
+    tc.applyFixture(matlab.unittest.fixtures.PathFixture(p{1}));
+end
+f = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture); tc.TestData.export = string(f.Folder);
+end
+
+function app = openApp(tc)
+app = mgv22.world3d.MissionWorld3D(Visible="off", Speed="Max");
+tc.addTeardown(@() delete(app));
+end
+
+function click(app, xy)
+% what a real click on the terrain delivers: the patch ButtonDownFcn with a Hit IntersectionPoint
+cb = app.Terrain.ButtonDownFcn;
+cb(app.Terrain, struct('IntersectionPoint', [xy 0]));
+end
+
+function testWorldDroneAndNoTruthAtStart(tc)
+app = openApp(tc);
+verifyEqual(tc, app.Phase, "PLAN");
+verifyEqual(tc, size(app.Terrain.Faces, 1), size(app.World.F, 1), 'the V2.1 world mesh is drawn');
+verifyClass(tc, app.Drone, 'matlab.graphics.primitive.Transform');
+verifyGreaterThanOrEqual(tc, numel(findobj(app.Drone, 'Type', 'patch')), 8, 'a quadcopter model (body, arms, rotors), not a marker');
+verifyEmpty(tc, app.TruthMarks);
+verifySubstring(tc, string(app.Banner.Text), "SIMULATED");
+end
+
+function testPlanFromTerrainClicks(tc)
+app = openApp(tc);
+cb = app.Controls.takeoff.ButtonPushedFcn; cb(app.Controls.takeoff, []);
+click(app, [-50 -45]);
+verifyEqual(tc, app.TakeoffXY, [-50 -45]);
+cb = app.Controls.field.ButtonPushedFcn; cb(app.Controls.field, []);
+for c = [-30 -20; 30 -20; 30 20; -30 20]', click(app, c'); end
+cb = app.Controls.finish.ButtonPushedFcn; cb(app.Controls.finish, []);
+verifyEqual(tc, size(app.Corners, 1), 4);
+app.setGrid(Altitude=12, Spacing=8, Heading=90, Speed=5);
+rep = app.plan();
+verifyEqual(tc, app.Phase, "PLANNED");
+verifyEqual(tc, rep.area_m2, 2400, 'RelTol', 1e-9);
+verifyEqual(tc, app.Pub.mission.alt_agl_setpoint_m, 12);
+verifyEqual(tc, app.Pub.mission.home_enu_m, [-50 -45]);
+verifyTrue(tc, isgraphics(app.RouteLine));
+verifyEqual(tc, string(app.Controls.fly.Enable), "on");
+app.setGrid(Altitude=20);
+verifyEqual(tc, string(app.Controls.fly.Enable), "off", 'a changed grid must be planned again');
+end
+
+function testRefusedPlanIsExplained(tc)
+app = openApp(tc);
+app.startField(); app.addCorner([-10 -10]); app.addCorner([10 -10]); app.addCorner([0 -9]); app.finishField();   % tiny sliver
+verifyError(tc, @() app.plan(), 'mgv21:InvalidSurvey');
+verifySubstring(tc, string(app.StatusText.Text), "Route refused");
+verifyNotEqual(tc, app.Phase, "PLANNED");
+end
+
+function testShortFlightShowsLiveSensorsAndSuspectedMarks(tc)
+app = openApp(tc);
+app.setGrid(Targets=6, Seed=2);
+app.plan();
+app.setEvaluation(true);
+verifyEmpty(tc, app.TruthMarks, 'evaluation cannot be shown before the flight');
+app.fly(MaxTicks=420, AutoChase=true);
+verifyEqual(tc, app.Phase, "DONE");
+verifyEqual(tc, app.Ticks, 420);
+verifyGreaterThan(tc, nnz(app.ImRGB.CData), 0, 'the RGB tile shows the simulated camera image');
+verifyGreaterThan(tc, nnz(isfinite(app.ImThermal.CData) & app.ImThermal.CData > 0), 0, 'the thermal tile shows temperatures');
+verifyGreaterThan(tc, nnz(isfinite(app.ImLidar.CData)), 0, 'the LiDAR tile shows ranges');
+verifyGreaterThan(tc, app.CloudPoints, 1000, 'the LiDAR point cloud accumulates');
+verifyGreaterThan(tc, app.CoverageFraction, 0);
+verifyEqual(tc, app.Camera, "Orbit", 'after landing the whole field is shown');
+r = app.results();
+mgv21.scenario.assertPublic(r.events, "events");
+if r.suspected > 0
+    verifyNotEmpty(tc, app.Marks);
+    verifyEqual(tc, string(app.Marks(1).DisplayName), "SUSPECTED anomaly (SIMULATION)");
+end
+verifyEmpty(tc, app.TruthMarks, 'truth hidden until evaluation');
+verifyFalse(tc, contains(string(app.ResultText.Text), "EVALUATION"));
+app.setEvaluation(true);
+verifyNotEmpty(tc, app.TruthMarks);
+verifySubstring(tc, string(app.TruthMarks(1).DisplayName), "evaluation only");
+verifySubstring(tc, string(app.ResultText.Text), "EVALUATION");
+app.setEvaluation(false);
+verifyEmpty(tc, app.TruthMarks);
+app.newPlan();
+verifyEqual(tc, app.Phase, "PLAN");
+verifyEmpty(tc, app.Marks);
+end
+
+function testWordingNoForbiddenWords(tc)
+app = openApp(tc); app.plan(); app.fly(MaxTicks=200);
+w = mgv22.wording();
+t = findall(app.Figure, '-property', 'Text'); vals = get(t, 'Text'); vals = cellfun(@(x) strjoin(string(x), " "), vals, 'UniformOutput', false);
+s = findall(app.Figure, 'Type', 'text'); sv = string(get(s, 'String'));
+txt = lower(strjoin([string(vals(:)); sv(:)], " "));
+verifyFalse(tc, any(arrayfun(@(f) contains(txt, f), w.forbidden)), 'no clear/safe/mine found wording');
+verifySubstring(tc, txt, lower(w.suspected));
+end
+
+function testOpenFromV21AndNoLeftovers(tc)
+n0 = numel(findall(groot, 'Type', 'figure'));
+L = mgv21.ui.Launcher('Visible', "off", 'RealTime', 0, 'ExportRoot', tc.TestData.export, ...
+    'SiteViewsOptions', {'MetadataReader', @(~) struct('copyrightText', "Source: Test")});
+b = L.SiteViews.Buttons.world3d;
+verifyEqual(tc, ancestor(b, 'figure'), L.Setup.Figure);
+cb = b.ButtonPushedFcn; cb(b, []);
+verifyTrue(tc, L.SiteViews.World3D.isOpen());
+delete(L);
+verifyEqual(tc, numel(findall(groot, 'Type', 'figure')), n0, 'closing the app closes the 3D world');
+end

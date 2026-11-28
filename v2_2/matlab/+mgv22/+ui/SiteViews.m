@@ -5,6 +5,7 @@ classdef SiteViews < handle
     %   sv.openSatellite()      T4 preview + T5 VIRTUAL overlay following the running session (reset, new run, replay)
     %   sv.openFieldSurvey()    T11 view (watermark, hollow SUSPECTED symbols, evaluation toggle unchanged)
     %   sv.openCutFill()        T9 view on the simulated survey of the running session's preset
+    %   sv.openWorld3D()        V22-T13 3D mission world (plan the route, take off, live simulated sensors)
     %   sv.openRelief()         T9 view on the "Relief vs local trend" layer (T12), 0.5 m grid, SYNTHETIC demo features
     %   sv.closeAll(), delete(sv)   close every view and stop the follow timer; nothing is left behind
     %   sv.poll()               one follow step (the timer calls it every 0.25 s while the satellite view is open)
@@ -22,6 +23,7 @@ classdef SiteViews < handle
         FieldSurvey = []    % mgv22.field.FieldSurveyView
         CutFill = []        % mgv22.cutfill.CutFillView (cut/fill layer)
         Relief = []         % mgv22.cutfill.CutFillView (relief layer)
+        World3D = []        % mgv22.world3d.MissionWorld3D (V22-T13; VIRTUAL field, needs no network)
         Fallback = []       % figure of the ENH-009 schematic
         FallbackNotice = ""
         Buttons = []        % struct of the four uibuttons after addButtons
@@ -53,7 +55,7 @@ classdef SiteViews < handle
         end
 
         function addButtons(obj, parent)
-            g = uigridlayout(parent, [2 2], 'RowHeight', {26, 26}, 'ColumnWidth', {'1x', '1x'}, 'Padding', 0, ...
+            g = uigridlayout(parent, [3 2], 'RowHeight', {26, 26, 26}, 'ColumnWidth', {'1x', '1x'}, 'Padding', 0, ...
                 'RowSpacing', 3, 'ColumnSpacing', 4, 'Tag', 'mgv22_site_views');
             if isprop(parent, 'BackgroundColor'), g.BackgroundColor = parent.BackgroundColor; end
             b = struct();
@@ -61,6 +63,9 @@ classdef SiteViews < handle
             b.field = uibutton(g, 'Text', 'Field survey (BITM)', 'Tag', 'mgv22_open_field', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.openFieldSurvey()));
             b.cutfill = uibutton(g, 'Text', 'Cut/fill map (BITM)', 'Tag', 'mgv22_open_cutfill', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.openCutFill()));
             b.relief = uibutton(g, 'Text', 'Relief map (BITM)', 'Tag', 'mgv22_open_relief', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.openRelief()));
+            b.world3d = uibutton(g, 'Text', '3D mission world (plan, fly, sensors)', 'Tag', 'mgv22_open_world3d', 'FontWeight', 'bold', ...
+                'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.openWorld3D()));
+            b.world3d.Layout.Row = 3; b.world3d.Layout.Column = [1 2];
             obj.Buttons = b;
         end
 
@@ -115,6 +120,13 @@ classdef SiteViews < handle
             obj.LastStatus = "Relief map open (" + obj.presetId() + ", SYNTHETIC demo features)";
         end
 
+        function openWorld3D(obj)
+            %OPENWORLD3D V22-T13 3D mission world on the VIRTUAL field of the current preset (no imagery, works offline).
+            if ~isempty(obj.World3D) && isvalid(obj.World3D) && obj.World3D.isOpen(), figure(obj.World3D.Figure); return; end
+            obj.World3D = mgv22.world3d.MissionWorld3D(Preset=obj.presetId(), Visible=obj.Visible);
+            obj.LastStatus = "3D mission world open";
+        end
+
         function poll(obj)
             %POLL Follow the session: rebuild the overlay for a new mission, restart the trail on reset/new run.
             if isempty(obj.Satellite) || ~obj.Satellite.isOpen(), obj.stopTimer(); return; end
@@ -160,7 +172,7 @@ classdef SiteViews < handle
 
         function closeAll(obj)
             obj.closeSatellite();
-            for f = ["FieldSurvey", "CutFill", "Relief"]
+            for f = ["FieldSurvey", "CutFill", "Relief", "World3D"]
                 v = obj.(f); if ~isempty(v) && isvalid(v), delete(v); end
                 obj.(f) = [];
             end
@@ -170,7 +182,7 @@ classdef SiteViews < handle
 
         function n = openCount(obj)
             n = double(~isempty(obj.Satellite) && obj.Satellite.isOpen()) + double(~isempty(obj.Fallback) && isgraphics(obj.Fallback));
-            for f = ["FieldSurvey", "CutFill", "Relief"]
+            for f = ["FieldSurvey", "CutFill", "Relief", "World3D"]
                 v = obj.(f); n = n + double(~isempty(v) && isvalid(v) && v.isOpen());
             end
         end
