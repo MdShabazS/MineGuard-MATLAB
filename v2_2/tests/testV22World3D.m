@@ -1,5 +1,5 @@
 function tests = testV22World3D
-%TESTV22WORLD3D V22-T13: 3D mission world. Plan from terrain clicks, a short real flight with live sensor data,
+%TESTV22WORLD3D V22-T13/T14: 3D mission world (guided planning, live orthomosaic). Plan from terrain clicks, a short real flight with live sensor data,
 %   suspected marks, truth hidden until evaluation, wording, the V2.1 button and no leftovers. Hidden windows.
 tests = functiontests(localfunctions);
 end
@@ -30,7 +30,7 @@ verifyEqual(tc, size(app.Terrain.Faces, 1), size(app.World.F, 1), 'the V2.1 worl
 verifyClass(tc, app.Drone, 'matlab.graphics.primitive.Transform');
 verifyGreaterThanOrEqual(tc, numel(findobj(app.Drone, 'Type', 'patch')), 8, 'a quadcopter model (body, arms, rotors), not a marker');
 verifyEmpty(tc, app.TruthMarks);
-verifySubstring(tc, string(app.Banner.Text), "SIMULATED");
+verifySubstring(tc, string(app.Banner.Text), "SIMULATION ONLY");
 end
 
 function testPlanFromTerrainClicks(tc)
@@ -39,10 +39,16 @@ cb = app.Controls.takeoff.ButtonPushedFcn; cb(app.Controls.takeoff, []);
 click(app, [-50 -45]);
 verifyEqual(tc, app.TakeoffXY, [-50 -45]);
 cb = app.Controls.field.ButtonPushedFcn; cb(app.Controls.field, []);
-for c = [-30 -20; 30 -20; 30 20; -30 20]', click(app, c'); end
+verifyEqual(tc, app.Camera, "Top-down", 'drawing the area switches to a top-down map');
+for c = [-30 -20; 30 -20; 30 20]', click(app, c'); end
+verifyTrue(tc, isgraphics(app.RouteLine), 'the zig-zag route is previewed live from 3 corners');
+verifyNotEqual(tc, app.Phase, "PLANNED", 'a preview is not a plan');
+click(app, [-30 20]);
 cb = app.Controls.finish.ButtonPushedFcn; cb(app.Controls.finish, []);
 verifyEqual(tc, size(app.Corners, 1), 4);
-app.setGrid(Altitude=12, Spacing=8, Heading=90, Speed=5);
+app.setGrid(Altitude=12, Overlap=60, Heading=90, Speed=5);
+verifyEqual(tc, app.Controls.spacingOut.UserData, round(2 * 12 * tand(35) * 0.4, 1), 'spacing = RGB footprint x (1 - overlap)');
+verifySubstring(tc, string(app.Controls.gsdOut.Text), "cm/px");
 rep = app.plan();
 verifyEqual(tc, app.Phase, "PLANNED");
 verifyEqual(tc, rep.area_m2, 2400, 'RelTol', 1e-9);
@@ -51,7 +57,9 @@ verifyEqual(tc, app.Pub.mission.home_enu_m, [-50 -45]);
 verifyTrue(tc, isgraphics(app.RouteLine));
 verifyEqual(tc, string(app.Controls.fly.Enable), "on");
 app.setGrid(Altitude=20);
-verifyEqual(tc, string(app.Controls.fly.Enable), "off", 'a changed grid must be planned again');
+verifyEqual(tc, app.Phase, "PLAN", 'a changed grid must be validated again (START MISSION re-plans)');
+app.alignToField();
+verifyEqual(tc, mod(app.Controls.heading.Value, 180), 90, 'AbsTol', 1e-9, 'lines along the longest (60 m east-west) side');
 end
 
 function testRefusedPlanIsExplained(tc)
@@ -76,12 +84,22 @@ verifyGreaterThan(tc, nnz(isfinite(app.ImThermal.CData) & app.ImThermal.CData > 
 verifyGreaterThan(tc, nnz(isfinite(app.ImLidar.CData)), 0, 'the LiDAR tile shows ranges');
 verifyGreaterThan(tc, app.CloudPoints, 1000, 'the LiDAR point cloud accumulates');
 verifyGreaterThan(tc, app.CoverageFraction, 0);
+verifyGreaterThan(tc, app.MosaicFrames, 10, 'RGB frames are projected onto the live orthomosaic');
+verifyGreaterThan(tc, nnz(app.Mosaic.AlphaData == 1), 100, 'mapped cells are drawn opaque');
+app.setMapLayer("Thermal mosaic"); verifyGreaterThan(tc, nnz(app.Mosaic.AlphaData == 1), 100, 'thermal mosaic layer');
+app.setMapLayer("Off"); verifyEqual(tc, nnz(app.Mosaic.AlphaData == 1), 0);
+app.setMapLayer("RGB mosaic");
 verifyEqual(tc, app.Camera, "Orbit", 'after landing the whole field is shown');
 r = app.results();
 mgv21.scenario.assertPublic(r.events, "events");
 if r.suspected > 0
     verifyNotEmpty(tc, app.Marks);
-    verifyEqual(tc, string(app.Marks(1).DisplayName), "SUSPECTED anomaly (SIMULATION)");
+    names = string(arrayfun(@(h) string(get(h, 'DisplayName')), app.Marks));
+    verifyTrue(tc, any(names == "SUSPECTED anomaly (SIMULATION)"));
+    app.Controls.minScore.Value = 1; cb = app.Controls.minScore.ValueChangedFcn; cb(app.Controls.minScore, []);
+    verifyLessThanOrEqual(tc, app.ShownMarks, r.suspected, 'the display filter never changes the count');
+    verifySubstring(tc, string(app.ResultText.Text), sprintf('%d suspected anomalies', r.suspected));
+    app.Controls.minScore.Value = 0; cb(app.Controls.minScore, []);
 end
 verifyEmpty(tc, app.TruthMarks, 'truth hidden until evaluation');
 verifyFalse(tc, contains(string(app.ResultText.Text), "EVALUATION"));
