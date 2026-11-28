@@ -69,3 +69,11 @@ Review/merge PR #1 after docs QA. Then record approved MG-000 completion and ena
 ## 2026-11-26 — V22-T6 moved from Rahil to Shabaz
 
 Shabaz asked his Claude to complete V22-T6 (Satellite tab in V2.1 mission control). The task was TODO and not started, so its owner moves to Shabaz through a plan PR (the gate allows owner transfer of a TODO task, as for V22-T3). Rahil's Claude stays available for Windows verification; the full Windows regression remains in V22-T8.
+
+## 2026-11-28 — 3D mission world planned as V2.3
+
+Shabaz asked for a game-style 3D world, with an open-world map as the reference, to set the grid and the take-off point and to watch the drone scan. After research (`v2_3/research/V23_3D_WORLD_DESIGN.md`):
+- **Engine:** plain MATLAB 3D graphics on the existing V2.1 pipeline. Unreal is not supported on Mac per the MathWorks docs, `geoglobe` needs the unlicensed Mapping Toolbox, and real terrain or imagery draping would break the V22-T3 imagery rule.
+- **Game references:** only generic open-world map patterns are borrowed, not any game's map or art.
+- **Timing:** Shabaz chose to do it as **V2.3 after V22-T8**, so the V2.2 release is not delayed.
+- **Owners:** V23-T1 to T3 Shabaz, V23-T4 Danish.
