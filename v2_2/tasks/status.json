@@ -125,8 +125,12 @@
     },
     "V22-T15": {
       "owner": "Shabaz",
-      "state": "TODO",
-      "evidence": null
+      "state": "DONE",
+      "evidence": "v2_2/evidence/V22-T15.md",
+      "startedBy": "Shabaz",
+      "startedOn": "2026-11-29",
+      "completedBy": "Shabaz",
+      "completedOn": "2026-11-29"
     },
     "V22-T16": {
       "owner": "Shabaz",
@@ -147,13 +151,21 @@
     },
     "V22-T19": {
       "owner": "Shabaz",
-      "state": "TODO",
-      "evidence": null
+      "state": "DONE",
+      "evidence": "v2_2/evidence/V22-T19.md",
+      "startedBy": "Shabaz",
+      "startedOn": "2026-11-29",
+      "completedBy": "Shabaz",
+      "completedOn": "2026-11-29"
     },
     "V22-T20": {
       "owner": "Shabaz",
-      "state": "TODO",
-      "evidence": null
+      "state": "DONE",
+      "evidence": "v2_2/evidence/V22-T20.md",
+      "startedBy": "Shabaz",
+      "startedOn": "2026-11-29",
+      "completedBy": "Shabaz",
+      "completedOn": "2026-11-29"
     }
   }
 }

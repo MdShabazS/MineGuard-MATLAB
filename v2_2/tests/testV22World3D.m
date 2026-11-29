@@ -161,3 +161,50 @@ for c = {[0 ymax + 1], [xmax + 1 0]}
     verifyWarningFree(tc, @() app.projectFrame(th, "thermal"));
 end
 end
+
+function testDefenceSceneryIsDisplayOnlyAndFollowsTheArea(tc)
+% V22-T19: western-border plain props (trees, scrub, GCS, vehicle) and a perimeter fence with warning signs; display only
+app = openApp(tc);
+nObj = height(app.World.objects);
+verifyGreaterThanOrEqual(tc, numel(app.Scene), 3, 'trees/scrub patch, GCS tent and label, vehicle');
+verifyGreaterThan(tc, numel(app.Fence), 3, 'fence posts, wire and warning signs');
+verifyEqual(tc, height(app.World.objects), nObj, 'the sensor world is unchanged (props are display only)');
+P = app.Corners; th = findobj(app.Scene, 'Type', 'patch');
+V = vertcat(th.Vertices); inArea = inpolygon(V(:, 1), V(:, 2), P(:, 1), P(:, 2));
+verifyEqual(tc, nnz(inArea(1:min(end, 1e5))), 0, 'no scenery inside the survey area');
+n0 = numel(app.Fence);
+app.startField(); for c = [-20 -15; 20 -15; 20 15; -20 15]', app.addCorner(c'); end; app.finishField();
+verifyGreaterThan(tc, numel(app.Fence), 2, 'the fence is redrawn around the new area');
+verifyNotEqual(tc, numel(app.Fence), n0);
+txt = string(get(findobj(app.Fence, 'Type', 'text'), 'String'));
+verifyTrue(tc, all(contains(txt, "SIMULATION")), 'warning sign label says SIMULATION');
+w = mgv22.wording(); verifyFalse(tc, any(arrayfun(@(f) contains(lower(strjoin(txt)), f), w.forbidden)));
+end
+
+function testMissionBriefWindAirframeAndKeepOut(tc)
+% V22-T15: mission brief card with VIRTUAL grid references, wind into the mission, endurance per airframe, keep-out refusal
+app = openApp(tc);
+app.setGrid(Altitude=15, Overlap=60);
+app.Controls.wind.Value = 4; cb = app.Controls.wind.ValueChangedFcn; cb(app.Controls.wind, []);
+app.plan();
+verifyEqual(tc, app.Pub.mission.wind.mean_enu_mps, [4 0 0], 'the wind setting reaches the simulated mission');
+verifyTrue(tc, app.Pub.mission.wind.enabled);
+cb = app.Controls.brief.ButtonPushedFcn; cb(app.Controls.brief, []);
+verifyTrue(tc, isvalid(app.BriefFig));
+txt = strjoin(string(app.Brief.lines), " ");
+verifySubstring(tc, txt, "VIRTUAL"); verifySubstring(tc, txt, "UTM (VIRTUAL)");
+verifySubstring(tc, txt, "Endurance");
+verifyTrue(tc, app.Brief.endurance.meets_requirement, 'survey quad meets the 45-min requirement (simulated parameters)');
+app.Controls.airframe.Value = app.Controls.airframe.Items{2}; cb = app.Controls.airframe.ValueChangedFcn; cb(app.Controls.airframe, []);
+app.plan();
+verifyFalse(tc, app.Brief.endurance.meets_requirement, 'the small quad is honestly shown below the requirement');
+verifySubstring(tc, string(app.Controls.routeOut.Text), "below");
+% a keep-out zone across the area must refuse the plan
+cb = app.Controls.keepout.ButtonPushedFcn; cb(app.Controls.keepout, []);
+for c = [-10 -10; 10 -10; 10 10; -10 10]', app.Terrain.ButtonDownFcn(app.Terrain, struct('IntersectionPoint', [c' 0])); end
+cb(app.Controls.keepout, []);
+verifyNumElements(tc, app.KeepOuts, 1);
+verifyError(tc, @() app.plan(), 'mgv22:KeepOutConflict');
+verifySubstring(tc, string(app.StatusText.Text), "keep-out");
+cb = app.Controls.clearKeep.ButtonPushedFcn; cb(app.Controls.clearKeep, []); app.plan(); verifyEqual(tc, app.Phase, "PLANNED");
+end

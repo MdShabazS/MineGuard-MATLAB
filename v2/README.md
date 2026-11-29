@@ -28,7 +28,7 @@ A published architecture is not a completed MATLAB V2 simulation. Follow the sep
 
 | Member | Tool | Primary responsibility |
 |---|---|---|
-| Shabaz | ChatGPT (until 2026-11-15) | Requirements, architecture, independent verification, scientific limitations, guide material, acceptance and documentation |
+| Shabaz (historical: ChatGPT reviews in V2) | ChatGPT (until 2026-11-15) | Requirements, architecture, independent verification, scientific limitations, guide material, acceptance and documentation |
 | Rahil | Claude Code | MATLAB engineering, 3-D scene and flight simulation, virtual sensor integration, integrated UI, reproducible tests and code evidence |
 
 Human team members own tasks. AI tools are assistants, not execution evidence.
@@ -42,7 +42,7 @@ Shabaz's V2-004 documentation freezes the **planned** sensor interfaces and inde
 - [Sensor verification matrix](docs/V2_004_VERIFICATION_MATRIX.md): SC-01 through SC-30 planned future implementation tests, including geometry, clock, dropout, calibration limitations and data leakage.
 - [V2-004 documentation and research evidence](evidence/V2-004.md): official MathWorks, thermal measurement, peer-reviewed and mine-action references; no false MATLAB runtime claim.
 
-These contracts become **authoritative only after reviewed merge into main**. V2-005 depends on V2-002, V2-003 and V2-004 all DONE. Shabaz/ChatGPT owns the design; Rahil/Claude Code owns actual virtual sensor code and execution evidence.
+These contracts become **authoritative only after reviewed merge into main**. V2-005 depends on V2-002, V2-003 and V2-004 all DONE. Shabaz (historical: ChatGPT reviews in V2) owns the design; Rahil/Claude Code owns actual virtual sensor code and execution evidence.
 
 ## Independent V2 task plan
 

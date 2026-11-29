@@ -39,6 +39,13 @@ classdef MissionWorld3D < handle
         MapLayer (1,1) string = "RGB mosaic"
         DroneScale = 6                         % drawn 6x its size so it is visible over the field (stated on screen)
         CleanMinScore = 0.9                    % clean view after landing: pins with score >= this, inside the area
+        Scene = gobjects(0)                     % V22-T19 display-only props: trees, scrub, GCS, vehicle (outside sensor coverage)
+        Fence = gobjects(0)                     % V22-T19 perimeter fence and warning signs around the survey area
+        ScenarioName = "VIRTUAL western-border plain (fictitious, SIMULATION)"
+        KeepOuts = {}                           % V22-T15 keep-out (no-fly) polygons, ENU m
+        KeepOutH = gobjects(0)
+        Brief = []                              % V22-T15 last mission brief (mgv22.defence.missionBrief)
+        BriefFig = []
     end
     properties (Access = private)
         Priv = []; Eng = []; Sys = []; Det = []
@@ -48,6 +55,8 @@ classdef MissionWorld3D < handle
         RotorAngle = 0; Hfov = 70; ImgW = 320
     end
     properties (Constant)
+        Airframes = struct('name', {"Survey quad (heavy-lift, 977 Wh)", "Small quad (99 Wh)"}, ...
+            'BatteryWh', {977, 99}, 'CruisePowerW', {900, 220}, 'HoverPowerW', {820, 180})   % SIMULATED parameters
         BannerText = "SIMULATION ONLY — virtual field, simulated drone and sensors — suspected anomalies are indirect evidence, NOT verified mines"
         Bg = [0.07 0.09 0.12]; Panel = [0.11 0.13 0.17]; Fg = [0.93 0.96 0.98]; Accent = [0.30 0.75 1.00]
     end
@@ -155,7 +164,7 @@ classdef MissionWorld3D < handle
                 obj.invalidatePlan(); obj.status("Route refused: " + string(err.message), true); rethrow(err);
             end
             obj.Survey = s; obj.Report = rep; obj.Pub = pub; obj.Corners = double(s.polygon_enu_m); obj.Phase = "PLANNED";
-            obj.drawPlanMarks(); obj.drawRoute(pub, false);
+            obj.drawPlanMarks(); obj.drawRoute(pub, false); obj.updateRouteOut(rep);
             obj.Controls.fly.Enable = "on"; obj.updateSteps();
             obj.status(sprintf("Ready: %d survey lines, %.0f m of path, about %s of flight over %.0f m². Press START MISSION.", ...
                 rep.n_lines, rep.survey_length_m, obj.mmss(rep.est_flight_s), rep.area_m2));
@@ -289,6 +298,7 @@ classdef MissionWorld3D < handle
 
         function delete(obj)
             obj.Stop = true;
+            if ~isempty(obj.BriefFig) && isvalid(obj.BriefFig), delete(obj.BriefFig); end
             if obj.isOpen(), delete(obj.Figure); end
             obj.Priv = [];
         end
@@ -311,10 +321,11 @@ classdef MissionWorld3D < handle
             left = uigridlayout(body, [4 1], 'RowHeight', {50, '1x', 34, 24}, 'Padding', 0, 'RowSpacing', 4, 'BackgroundColor', bg);
             obj.Hud = uilabel(left, 'Text', ' PLANNING  ·  draw the survey area, place the take-off, set the grid, then START MISSION', ...
                 'FontName', 'Menlo', 'FontSize', 13, 'FontWeight', 'bold', 'FontColor', 'w', 'BackgroundColor', [0.03 0.04 0.06], 'WordWrap', 'on');
-            obj.Axes3D = uiaxes(left, 'Color', 'none', 'BackgroundColor', [0.10 0.13 0.18], 'Tag', 'world3d_axes');
+            sky = uigridlayout(left, [1 1], 'Padding', 0, 'BackgroundColor', [0.66 0.76 0.86]);        % hazy day sky behind the 3D view
+            obj.Axes3D = uiaxes(sky, 'Color', 'none', 'Tag', 'world3d_axes');
             obj.buildToolbar(left, fg);
             obj.StatusText = uilabel(left, 'Text', '', 'FontColor', [1 0.85 0.45], 'FontWeight', 'bold', 'FontSize', 13);
-            right = uigridlayout(body, [3 1], 'RowHeight', {410, '1x', 96}, 'Padding', 0, 'RowSpacing', 8, 'BackgroundColor', bg);
+            right = uigridlayout(body, [3 1], 'RowHeight', {470, '1x', 90}, 'Padding', 0, 'RowSpacing', 8, 'BackgroundColor', bg);
             obj.buildSteps(right, panel, fg);
             sens = uigridlayout(right, [2 2], 'Padding', 6, 'RowSpacing', 4, 'ColumnSpacing', 6, 'BackgroundColor', panel);
             obj.AxRGB = obj.sensorAxes(sens, 'RGB camera (simulated)', fg);
@@ -350,7 +361,7 @@ classdef MissionWorld3D < handle
         end
 
         function buildSteps(obj, parent, panel, fg)
-            p = uigridlayout(parent, [13 4], 'RowHeight', {22, 26, 26, 22, 26, 22, 26, 26, 26, 20, 22, 34, 26}, 'ColumnWidth', {'1x', '1x', '1x', '1x'}, ...
+            p = uigridlayout(parent, [15 4], 'RowHeight', {22, 26, 26, 22, 26, 22, 26, 26, 26, 20, 24, 24, 22, 34, 26}, 'ColumnWidth', {'1x', '1x', '1x', '1x'}, ...
                 'Padding', [10 8 10 8], 'RowSpacing', 5, 'ColumnSpacing', 6, 'BackgroundColor', panel);
             C = obj.Controls; ac = obj.Accent;
             head = @(txt, r) obj.place(uilabel(p, 'Text', txt, 'FontWeight', 'bold', 'FontColor', ac, 'FontSize', 13), r, [1 4]);
@@ -373,17 +384,23 @@ classdef MissionWorld3D < handle
             lab('Speed [m/s]', 9, 1); C.speed = obj.place(uieditfield(p, 'numeric', 'Value', obj.Survey.speed_mps, 'Limits', [1 15]), 9, 2);
             lab('Line spacing', 9, 3); C.spacingOut = obj.place(uilabel(p, 'Text', '', 'FontColor', [1 0.9 0.5], 'FontWeight', 'bold'), 9, 4);
             C.gsdOut = obj.place(uilabel(p, 'Text', '', 'FontColor', [0.75 0.85 0.95], 'FontSize', 11), 10, [1 4]);
-            lab('Synthetic test targets', 11, [1 2]); C.targets = obj.place(uieditfield(p, 'numeric', 'Value', 6, 'Limits', [0 30], 'RoundFractionalValues', 'on'), 11, 3);
-            C.seed = obj.place(uieditfield(p, 'numeric', 'Value', 1, 'Limits', [0 1e6], 'RoundFractionalValues', 'on', 'Tooltip', 'Target seed'), 11, 4);
-            for f = ["alt", "overlap", "heading", "speed"], C.(f).ValueChangedFcn = @(~, ~) obj.guard(@() obj.onGridChanged()); end
-            obj.StepLabels(4) = head('④  FLY', 12);
+            lab('Wind [m/s]', 11, 1); C.wind = obj.place(uieditfield(p, 'numeric', 'Value', 0, 'Limits', [0 15], 'Tooltip', 'Mean wind from the west (simulated)'), 11, 2);
+            C.airframe = obj.place(uidropdown(p, 'Items', cellstr([obj.Airframes.name]), 'Value', char(obj.Airframes(1).name), ...
+                'Tooltip', 'SIMULATED airframe parameters for the endurance model'), 11, [3 4]);
+            C.keepout = obj.place(uibutton(p, 'Text', 'Add keep-out zone', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.toggleKeepOut())), 12, [1 2]);
+            C.clearKeep = obj.place(uibutton(p, 'Text', 'Remove zones', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.clearKeepOuts())), 12, 3);
+            C.brief = obj.place(uibutton(p, 'Text', 'Mission brief', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.showBrief())), 12, 4);
+            lab('Synthetic test targets', 13, [1 2]); C.targets = obj.place(uieditfield(p, 'numeric', 'Value', 6, 'Limits', [0 30], 'RoundFractionalValues', 'on'), 13, 3);
+            C.seed = obj.place(uieditfield(p, 'numeric', 'Value', 1, 'Limits', [0 1e6], 'RoundFractionalValues', 'on', 'Tooltip', 'Target seed'), 13, 4);
+            for f = ["alt", "overlap", "heading", "speed", "wind", "airframe"], C.(f).ValueChangedFcn = @(~, ~) obj.guard(@() obj.onGridChanged()); end
+            obj.StepLabels(4) = head('④  FLY', 14);
             C.fly = obj.place(uibutton(p, 'Text', '▶  START MISSION', 'FontWeight', 'bold', 'FontSize', 14, 'BackgroundColor', [0.12 0.55 0.25], ...
-                'FontColor', 'w', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.fly())), 12, [2 4]);
-            C.pause = obj.place(uibutton(p, 'Text', 'Pause', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.pauseResume()), 13, 1);
-            C.abort = obj.place(uibutton(p, 'Text', 'Abort', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.abortFlight()), 13, 2);
+                'FontColor', 'w', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.fly())), 14, [2 4]);
+            C.pause = obj.place(uibutton(p, 'Text', 'Pause', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.pauseResume()), 15, 1);
+            C.abort = obj.place(uibutton(p, 'Text', 'Abort', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.abortFlight()), 15, 2);
             C.evaluation = obj.place(uicheckbox(p, 'Text', 'Evaluation', 'Enable', 'off', 'FontColor', fg, ...
-                'ValueChangedFcn', @(src, ~) obj.guard(@() obj.setEvaluation(src.Value))), 13, 3);
-            C.again = obj.place(uibutton(p, 'Text', 'New plan', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.newPlan())), 13, 4);
+                'ValueChangedFcn', @(src, ~) obj.guard(@() obj.setEvaluation(src.Value))), 15, 3);
+            C.again = obj.place(uibutton(p, 'Text', 'New plan', 'Enable', 'off', 'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.newPlan())), 15, 4);
             obj.Controls = C;
         end
 
@@ -411,7 +428,7 @@ classdef MissionWorld3D < handle
 
         function setFlyingControls(obj, flying)
             C = obj.Controls; on = @(tf) char(ifelse(tf, "on", "off"));
-            for f = ["takeoff", "field", "finish", "undo", "alt", "overlap", "heading", "align", "speed", "targets", "seed", "fly"]
+            for f = ["takeoff", "field", "finish", "undo", "alt", "overlap", "heading", "align", "speed", "targets", "seed", "fly", "wind", "airframe", "keepout", "clearKeep"]
                 C.(f).Enable = on(~flying);
             end
             C.pause.Enable = on(flying); C.abort.Enable = on(flying); C.again.Enable = on(~flying && obj.Phase == "DONE");
@@ -456,7 +473,8 @@ classdef MissionWorld3D < handle
         % ================================================================== world drawing
         function drawWorld(obj)
             w = obj.World; ax = obj.Axes3D;
-            obj.Terrain = patch(ax, 'Vertices', w.V, 'Faces', w.F, 'FaceVertexCData', w.vertex_rgb, 'FaceColor', 'interp', ...
+            dry = 0.55 * w.vertex_rgb + 0.45 * [0.80 0.69 0.50];             % semi-arid plain look (display only)
+            obj.Terrain = patch(ax, 'Vertices', w.V, 'Faces', w.F, 'FaceVertexCData', dry, 'FaceColor', 'interp', ...
                 'EdgeColor', 'none', 'FaceLighting', 'gouraud', 'BackFaceLighting', 'unlit', 'DisplayName', 'VIRTUAL terrain', ...
                 'ButtonDownFcn', @(~, ev) obj.onTerrainClick(ev));
             material(obj.Terrain, [0.62 0.62 0.06 6 1]);
@@ -475,9 +493,10 @@ classdef MissionWorld3D < handle
             axis(ax, 'equal'); axis(ax, obj.worldLimits()); axis(ax, 'off'); grid(ax, 'off');
             light(ax, 'Position', [-1 -0.8 1.6], 'Style', 'infinite', 'Color', [1 0.97 0.9]);    % sun
             light(ax, 'Position', [1 0.9 0.8], 'Style', 'infinite', 'Color', 0.35 * [0.8 0.9 1]);  % sky fill
-            text(ax, 0.985, 0.04, 0, sprintf('VIRTUAL FIELD · drone drawn %d× size', obj.DroneScale), 'Units', 'normalized', ...
+            text(ax, 0.985, 0.04, 0, sprintf('%s · drone drawn %d× size', obj.ScenarioName, obj.DroneScale), 'Units', 'normalized', ...
                 'Color', [0.8 0.85 0.9], 'FontSize', 10, 'HorizontalAlignment', 'right', 'PickableParts', 'none');
             obj.drawCompass();
+            obj.drawScenery();
             obj.initMosaic();
             [obj.Drone, obj.Rotors] = obj.makeDrone(ax);
             th = linspace(0, 2 * pi, 36);
@@ -498,6 +517,104 @@ classdef MissionWorld3D < handle
             xs = w.x(1) + 8; ys = w.y(1) + 8;                  % 20 m scale bar
             plot3(ax, [xs xs + 20], [ys ys], [z0 z0], '-', 'Color', 'w', 'LineWidth', 4, 'PickableParts', 'none');
             text(ax, xs + 10, ys + 4, z0, '20 m', 'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'PickableParts', 'none');
+        end
+
+        function drawScenery(obj)
+            %DRAWSCENERY Display-only props of the fictitious western-border plain: khejri-like trees and scrub around
+            %   the edge of the world (outside the survey area and the camera's coverage), a ground control station
+            %   and an Army-style vehicle beside the launch point. Merged into a few patches for speed; seeded, so
+            %   identical every run. They are NOT part of the simulated sensor world (stated in the help and evidence).
+            h = obj.Scene(isgraphics(obj.Scene)); if ~isempty(h), delete(h); end
+            ax = obj.Axes3D; w = obj.World; rs = RandStream('mt19937ar', 'Seed', 7);
+            P = double(obj.Survey.polygon_enu_m); lo = min(P, [], 1) - 22; hi = max(P, [], 1) + 22;
+            home = double(obj.Survey.home_enu_m(:)');
+            pts = zeros(0, 2);
+            while size(pts, 1) < 34                                          % trees in a ring outside the coverage
+                c = [w.x(1) + 4 + (w.x(end) - w.x(1) - 8) * rand(rs), w.y(1) + 4 + (w.y(end) - w.y(1) - 8) * rand(rs)];
+                if all(c > lo & c < hi) || norm(c - home) < 14, continue; end
+                pts(end+1, :) = c; %#ok<AGROW>
+            end
+            [Vt, Ft, Ct] = obj.treeMesh(pts, rs);
+            obj.Scene(end+1) = patch(ax, 'Vertices', Vt, 'Faces', Ft, 'FaceVertexCData', Ct, 'FaceColor', 'flat', 'EdgeColor', 'none', ...
+                'FaceLighting', 'gouraud', 'PickableParts', 'none', 'HitTest', 'off', 'DisplayName', 'Scenery (display only)');
+            obj.Scene = [obj.Scene obj.gcsAndVehicle(home + [-8 -5])];
+        end
+
+        function [V, F, C] = treeMesh(obj, pts, rs)
+            %TREEMESH Khejri-like trees: thin trunk and a wide, flat, irregular canopy; plus low scrub domes.
+            V = zeros(0, 3); F = zeros(0, 4); C = zeros(0, 3);
+            [cx, cy, cz] = cylinder(1, 8); [sx, sy, sz] = sphere(10);
+            for k = 1:size(pts, 1)
+                p = pts(k, :); z0 = obj.zAt(p(1), p(2));
+                if mod(k, 3) == 0                                            % scrub dome
+                    r = 0.8 + 0.7 * rand(rs);
+                    [V, F, C] = addSurf(V, F, C, p(1) + r * sx, p(2) + r * sy, z0 + 0.55 * r * (sz + 1) / 2 * 1.6, [0.42 0.46 0.26]);
+                    continue
+                end
+                hgt = 3 + 2.5 * rand(rs); r = 2.2 + 1.6 * rand(rs);
+                [V, F, C] = addSurf(V, F, C, p(1) + 0.18 * cx, p(2) + 0.18 * cy, z0 + hgt * 0.75 * cz, [0.36 0.27 0.18]);
+                [V, F, C] = addSurf(V, F, C, p(1) + r * sx .* (1 + 0.12 * cos(3 * atan2(sy, sx))), p(2) + 0.9 * r * sy, ...
+                    z0 + hgt * 0.75 + 0.9 * sz, [0.38 0.47 0.25] .* (0.85 + 0.3 * rand(rs)));
+            end
+            function [V, F, C] = addSurf(V, F, C, X, Y, Z, col)
+                [m, n] = size(X); idx = reshape(1:m * n, m, n);
+                f = [reshape(idx(1:end-1, 1:end-1), [], 1) reshape(idx(2:end, 1:end-1), [], 1) reshape(idx(2:end, 2:end), [], 1) reshape(idx(1:end-1, 2:end), [], 1)];
+                F = [F; f + size(V, 1)]; V = [V; X(:) Y(:) Z(:)]; C = [C; repmat(col, size(f, 1), 1)];
+            end
+        end
+
+        function h = gcsAndVehicle(obj, base)
+            %GCSANDVEHICLE Olive ground control station tent with a table, and a vehicle (the MATLAB-shipped
+            %   groundvehicle.stl loaded at runtime from matlabroot, never copied into the repo; a box if it is absent).
+            ax = obj.Axes3D; z = obj.zAt(base(1), base(2)); olive = [0.33 0.38 0.22];
+            tent = [base + [-2 -1.5]; base + [2 -1.5]; base + [2 1.5]; base + [-2 1.5]];
+            V = [tent z * ones(4, 1); tent z + 1.4 * ones(4, 1); base z + 2.6; base z + 2.6] ;
+            V(5:8, 1:2) = tent + 0.0;                                        % walls up to 1.4 m, ridge at 2.6 m
+            F = [1 2 6 5; 2 3 7 6; 3 4 8 7; 5 6 9 9; 6 7 9 9; 7 8 9 9; 8 5 9 9];
+            h = patch(ax, 'Vertices', V, 'Faces', F, 'FaceColor', olive, 'EdgeColor', [0.2 0.24 0.12], 'FaceLighting', 'gouraud', 'PickableParts', 'none');
+            h(2) = text(ax, base(1), base(2), z + 3.6, 'GCS', 'Color', 'w', 'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center', ...
+                'BackgroundColor', [0.2 0.24 0.12], 'PickableParts', 'none');
+            vb = base + [-7 3]; zv = obj.zAt(vb(1), vb(2)); f = fullfile(matlabroot, 'toolbox', 'shared', 'robotics', 'robotdata', 'meshes', 'groundvehicle.stl');
+            try
+                TR = stlread(f); P = TR.Points; P = P - mean(P, 1); P(:, 3) = P(:, 3) - min(P(:, 3));
+                sc = 4.6 / max(range3(P(:, 1:2))); P = P * sc;
+                h(3) = patch(ax, 'Faces', TR.ConnectivityList, 'Vertices', P + [vb zv], 'FaceColor', [0.30 0.35 0.20], 'EdgeColor', 'none', ...
+                    'FaceLighting', 'gouraud', 'PickableParts', 'none', 'DisplayName', 'Vehicle (display only)');
+            catch
+                [X, Y, Z] = ndgrid([-2.3 2.3], [-1 1], [0 1.8]);
+                h(3) = patch(ax, 'Vertices', [X(:) + vb(1) Y(:) + vb(2) Z(:) + zv], 'Faces', [1 3 4 2; 5 6 8 7; 1 2 6 5; 3 7 8 4; 1 5 7 3; 2 4 8 6], ...
+                    'FaceColor', [0.30 0.35 0.20], 'EdgeColor', 'none', 'PickableParts', 'none');
+            end
+            function r = range3(A), r = max(A, [], 1) - min(A, [], 1); end
+        end
+
+        function drawFence(obj)
+            %DRAWFENCE Perimeter fence 4 m outside the survey area with red warning signs every ~25 m. It marks the
+            %   area being surveyed; it is not a statement that the area is hazardous or safe.
+            h = obj.Fence(isgraphics(obj.Fence)); if ~isempty(h), delete(h); end
+            obj.Fence = gobjects(0);
+            P = obj.Corners; if size(P, 1) < 3 || isempty(obj.Axes3D), return; end
+            c = mean(P, 1); d = P - c; P = c + d .* (1 + 4 ./ max(vecnorm(d, 2, 2), 1));   % 4 m outside the corners
+            Q = obj.densify(P, true); L = [0; cumsum(hypot(diff(Q(:, 1)), diff(Q(:, 2))))];
+            sel = [1; find(diff(floor(L / 4)) > 0) + 1];                         % a post every 4 m
+            X = Q(sel, 1); Y = Q(sel, 2); Z = obj.zAt(X, Y); ax = obj.Axes3D; n = numel(X);
+            post = [X X nan(n, 1)]'; posty = [Y Y nan(n, 1)]'; postz = [Z Z + 1.3 nan(n, 1)]';
+            obj.Fence(1) = plot3(ax, post(:), posty(:), postz(:), '-', 'Color', [0.35 0.30 0.24], 'LineWidth', 2.2, 'PickableParts', 'none', ...
+                'DisplayName', 'Survey area fence (display only)');
+            zq = obj.zAt(Q(:, 1), Q(:, 2));
+            obj.Fence(2) = plot3(ax, [Q(:, 1); NaN; Q(:, 1)], [Q(:, 2); NaN; Q(:, 2)], [zq + 0.6; NaN; zq + 1.15], '-', 'Color', [0.55 0.55 0.55], ...
+                'LineWidth', 0.8, 'PickableParts', 'none');
+            ss = [1; find(diff(floor(L / 25)) > 0) + 1];
+            tri = [-0.45 0; 0.45 0; 0 0.8];
+            for k = ss(:)'
+                p = Q(k, :); z = obj.zAt(p(1), p(2)) + 1.4; t = Q(min(k + 1, end), :) - Q(max(k - 1, 1), :); t = t / max(norm(t), eps);
+                obj.Fence(end+1) = patch(ax, p(1) + tri(:, 1) * t(1), p(2) + tri(:, 1) * t(2), z + tri(:, 2), [0.85 0.08 0.06], ...
+                    'EdgeColor', 'w', 'LineWidth', 1, 'PickableParts', 'none');
+            end
+            if ~isempty(ss)
+                p = Q(ss(1), :); obj.Fence(end+1) = text(ax, p(1), p(2), obj.zAt(p(1), p(2)) + 2.8, 'SURVEY AREA — SUSPECTED HAZARD (SIMULATION)', ...
+                    'Color', 'w', 'FontSize', 8, 'FontWeight', 'bold', 'BackgroundColor', [0.70 0.06 0.05], 'HorizontalAlignment', 'center', 'PickableParts', 'none');
+            end
         end
 
         function L = worldLimits(obj)
@@ -627,6 +744,8 @@ classdef MissionWorld3D < handle
                 obj.status(sprintf("Take-off set (E %.1f, N %.1f m). Step 3: check the grid, then START MISSION.", p(1), p(2)));
             elseif obj.PickMode == "corner"
                 obj.addCorner(p(1:2));
+            elseif obj.PickMode == "keepout"
+                obj.KeepOuts{end}(end+1, :) = p(1:2); obj.drawKeepOuts();
             end
         end
 
@@ -651,6 +770,7 @@ classdef MissionWorld3D < handle
                         'LineWidth', 3, 'DisplayName', 'VIRTUAL survey area', 'PickableParts', 'none');
                 end
             end
+            obj.drawFence();
             obj.updateAreaMask(); obj.paintMosaic(); obj.updateSteps();
         end
 
@@ -669,6 +789,83 @@ classdef MissionWorld3D < handle
             s.alt_agl_m = C.alt.Value; s.line_spacing_m = C.spacingOut.UserData; s.heading_deg = mod(C.heading.Value, 360); s.speed_mps = C.speed.Value;
             [s, rep] = mgv21.scenario.validateSurvey(s, obj.Preset, obj.World);
             pub = mgv21.scenario.buildPublicMission(obj.Preset, s);
+            wv = C.wind.Value;                                               % V22-T15: mean wind from the west (simulated)
+            pub.mission.wind.enabled = wv > 0; pub.mission.wind.mean_enu_mps = [wv 0 0]; pub.mission.wind.gust_sigma_mps = 0.15 * wv;
+            zones = obj.KeepOuts(cellfun(@(z) size(z, 1) >= 3, obj.KeepOuts));
+            if ~isempty(zones)
+                route = mgv2.mission.buildRoute(pub.mission, mgv2.mission.planSurvey(pub.mission));
+                K = mgv22.defence.keepOut(route.xy, zones);
+                if K.any_conflict
+                    error('mgv22:KeepOutConflict', 'The route enters keep-out zone %d near E %.0f, N %.0f m. Move the area or the zone.', ...
+                        K.first_zone, K.first_point(1), K.first_point(2));
+                end
+            end
+            obj.Brief = obj.makeBrief(pub, rep);
+            if ~obj.Brief.endurance.rtl_ok
+                error('mgv22:EnduranceShort', 'Not enough simulated battery for the route plus return-to-launch reserve (%s).', obj.airframe().name);
+            end
+        end
+
+        function a = airframe(obj)
+            a = obj.Airframes(strcmp(string(obj.Controls.airframe.Value), [obj.Airframes.name]));
+        end
+
+        function B = makeBrief(obj, pub, rep)
+            a = obj.airframe(); C = obj.Controls;
+            B = mgv22.defence.missionBrief(pub, rep, GsdCm=100 * 2 * C.alt.Value * tand(obj.Hfov / 2) / obj.ImgW, WindMps=C.wind.Value, ...
+                BatteryWh=a.BatteryWh, CruisePowerW=a.CruisePowerW, HoverPowerW=a.HoverPowerW);
+        end
+
+        function showBrief(obj)
+            %SHOWBRIEF Mission brief card (V22-T15): task, area, VIRTUAL grid references, stand-off, wind, endurance.
+            if obj.Phase == "PLAN" || isempty(obj.Brief)
+                try [~, rep, pub] = obj.trySurvey(); obj.Brief = obj.makeBrief(pub, rep); catch err, obj.status("Mission brief needs a valid plan: " + string(err.message), true); return; end
+            end
+            B = obj.Brief;
+            if ~isempty(obj.BriefFig) && isvalid(obj.BriefFig), delete(obj.BriefFig); end
+            f = uifigure('Name', 'MineGuard — Mission brief (SIMULATION)', 'Position', [120 120 640 460], 'Color', obj.Panel, 'Visible', obj.Figure.Visible);
+            theme(f, "dark"); obj.BriefFig = f;
+            g = uigridlayout(f, [3 1], 'RowHeight', {40, '1x', 30}, 'BackgroundColor', obj.Panel);
+            uilabel(g, 'Text', upper(string(B.title)), 'FontSize', 16, 'FontWeight', 'bold', 'FontColor', obj.Accent);
+            uitextarea(g, 'Value', cellstr(B.lines), 'Editable', 'off', 'FontName', 'Menlo', 'FontSize', 13, 'FontColor', obj.Fg, 'BackgroundColor', [0.05 0.06 0.08]);
+            uilabel(g, 'Text', 'SIMULATION — VIRTUAL coordinates (fictitious origin) — concept demonstrator, TRL 3–4', 'FontColor', [1 0.6 0.5], 'FontWeight', 'bold');
+        end
+
+        function toggleKeepOut(obj)
+            obj.requirePlanning();
+            if obj.PickMode == "keepout"                                    % finish the zone being drawn
+                obj.setPick(""); obj.Controls.keepout.Text = 'Add keep-out zone';
+                if size(obj.KeepOuts{end}, 1) < 3, obj.KeepOuts(end) = []; obj.status("A keep-out zone needs at least 3 corners.", true); end
+                obj.drawKeepOuts(); obj.invalidatePlan(); if size(obj.Corners, 1) >= 3, obj.previewRoute(false); end
+            else
+                obj.KeepOuts{end+1} = zeros(0, 2); obj.setPick("keepout"); obj.setCamera("Top-down");
+                obj.Controls.keepout.Text = 'Finish keep-out zone';
+                obj.status("Click the corners of a keep-out (no-fly) zone, then press Finish keep-out zone.");
+            end
+        end
+
+        function clearKeepOuts(obj)
+            obj.requirePlanning(); obj.KeepOuts = {}; obj.drawKeepOuts(); obj.invalidatePlan();
+            if size(obj.Corners, 1) >= 3, obj.previewRoute(true); end
+        end
+
+        function drawKeepOuts(obj)
+            h = obj.KeepOutH(isgraphics(obj.KeepOutH)); if ~isempty(h), delete(h); end
+            obj.KeepOutH = gobjects(0); ax = obj.Axes3D;
+            for k = 1:numel(obj.KeepOuts)
+                Z = obj.KeepOuts{k}; if isempty(Z), continue; end
+                if size(Z, 1) >= 3
+                    Q = obj.densify(Z, true);
+                    obj.KeepOutH(end+1) = patch(ax, Q(:, 1), Q(:, 2), obj.zAt(Q(:, 1), Q(:, 2)) + 0.3, [0.9 0.1 0.1], 'FaceAlpha', 0.28, ...
+                        'EdgeColor', [1 0.2 0.2], 'LineWidth', 2, 'PickableParts', 'none', 'DisplayName', 'Keep-out zone (no-fly, VIRTUAL)');
+                    c = mean(Z, 1);
+                    obj.KeepOutH(end+1) = text(ax, c(1), c(2), obj.zAt(c(1), c(2)) + 2, "NO-FLY " + k, 'Color', 'w', 'FontWeight', 'bold', ...
+                        'BackgroundColor', [0.7 0.05 0.05], 'HorizontalAlignment', 'center', 'PickableParts', 'none');
+                else
+                    obj.KeepOutH(end+1) = plot3(ax, Z(:, 1), Z(:, 2), obj.zAt(Z(:, 1), Z(:, 2)) + 0.4, 'o-', 'Color', [1 0.2 0.2], ...
+                        'MarkerFaceColor', [1 0.2 0.2], 'PickableParts', 'none');
+                end
+            end
         end
 
         function ok = previewRoute(obj, quiet)
@@ -683,8 +880,14 @@ classdef MissionWorld3D < handle
                 return
             end
             obj.drawRoute(pub, true); ok = true;
-            obj.Controls.routeOut.Text = sprintf('%d lines · %.0f m path · about %s flight', rep.n_lines, rep.survey_length_m, obj.mmss(rep.est_flight_s));
+            obj.updateRouteOut(rep);
             if ~quiet, obj.status("Route preview ready. Step 2: place the take-off (or keep it), step 3: check the grid, then START MISSION."); end
+        end
+
+        function updateRouteOut(obj, rep)
+            E = obj.Brief.endurance; req = ifelse(E.meets_requirement, "meets", "below");
+            obj.Controls.routeOut.Text = sprintf('%d lines · %.0f m · %s flight · endurance %.0f min (%s %d-min need) · stand-off %.0f m', ...
+                rep.n_lines, rep.survey_length_m, obj.mmss(rep.est_flight_s), E.endurance_min, req, E.requirement_min, obj.Brief.standoff_m);
         end
 
         function clearPreview(obj)
@@ -781,9 +984,10 @@ classdef MissionWorld3D < handle
             est = 0; if ~isempty(obj.Report), est = obj.Report.est_flight_s; end
             prog = min(1, s.t_s / max(est + 20, 1)); if string(s.phase) == "COMPLETE", prog = 1; end
             nb = round(20 * prog); bar = string(repmat('█', 1, nb)) + string(repmat('░', 1, 20 - nb));
-            obj.Hud.Text = sprintf(' %-9s %s %3.0f%%  ETA %s   ALT %4.1f m AGL  SPD %4.1f m/s  HDG %3.0f°\n MAPPED %3.0f%%   SUSPECTED %d   LiDAR %d pts   MOSAIC %d frames', ...
+            a = obj.airframe(); batt = max(0, 100 - 100 * (a.CruisePowerW * s.t_s / 3600) / a.BatteryWh);   % SIMULATED battery model
+            obj.Hud.Text = sprintf(' %-9s %s %3.0f%%  ETA %s   ALT %4.1f m AGL  SPD %4.1f m/s  HDG %3.0f°  BATT %3.0f%%\n MAPPED %3.0f%%   SUSPECTED %d   LiDAR %d pts   MOSAIC %d frames   WIND %.1f m/s', ...
                 string(s.phase), bar, 100 * prog, obj.mmss(max(0, est + 20 - s.t_s)), s.altitude_agl_m, norm(s.velocity_enu_mps(1:2)), ...
-                s.heading_deg, 100 * obj.CoverageFraction, numel(obj.Events), obj.CloudPoints, obj.MosaicFrames);
+                s.heading_deg, batt, 100 * obj.CoverageFraction, numel(obj.Events), obj.CloudPoints, obj.MosaicFrames, obj.Controls.wind.Value);
             nav = sys.latest("VIRTUAL_GNSS_INS");
             if ~isempty(nav)
                 obj.TelemetryText.Text = sprintf(['PHASE   %s\nTIME    %s\nE/N/U   %.1f / %.1f / %.1f m\nAGL     %.1f m\nSPEED   %.1f m/s\n', ...
