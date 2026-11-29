@@ -309,7 +309,15 @@ classdef MissionWorld3D < handle
             a1 = uiaxes(g); image(a1, rgbChip); axis(a1, 'image', 'off'); title(a1, 'RGB mosaic 8 × 8 m (simulated)', 'Color', obj.Fg, 'FontSize', 10);
             a2 = uiaxes(g); imagesc(a2, thChip, 'AlphaData', isfinite(thChip)); axis(a2, 'image', 'off'); colormap(a2, hot(256)); colorbar(a2, 'Color', 'w');
             title(a2, 'Thermal mosaic, K (simulated)', 'Color', obj.Fg, 'FontSize', 10);
-            for ax2 = [a1 a2], ax2.YDir = 'normal'; hold(ax2, 'on'); plot(ax2, size(rgbChip, 2) / 2 + 0.5, size(rgbChip, 1) / 2 + 0.5, '+', 'Color', 'c', 'MarkerSize', 16, 'LineWidth', 2); end
+            mapped = any(isfinite(thChip(:))) || any(rgbChip(:) > 0.16);
+            for ax2 = [a1 a2]
+                ax2.YDir = 'normal'; hold(ax2, 'on');
+                plot(ax2, size(rgbChip, 2) / 2 + 0.5, size(rgbChip, 1) / 2 + 0.5, '+', 'Color', 'c', 'MarkerSize', 16, 'LineWidth', 2);
+                if ~mapped
+                    text(ax2, size(rgbChip, 2) / 2 + 0.5, size(rgbChip, 1) * 0.2 + 0.5, {'outside the mapped', 'survey area: no chip'}, 'Color', 'w', ...
+                        'HorizontalAlignment', 'center', 'FontSize', 10, 'FontWeight', 'bold');
+                end
+            end
             ll = mgv22.geo.enuToWgs84([x y 0], obj.VirtualOrigin); gr = mgv22.defence.gridRef(ll(1), ll(2));
             sc = e.score_components; mv = e.modality_validity; ft = e.features;
             val = strings(0, 1);
@@ -1144,7 +1152,7 @@ classdef MissionWorld3D < handle
         function [rgb, th] = chipsAt(obj, x, y, half)
             %CHIPSAT RGB and thermal chips (2*half metres square) cut from the live orthomosaic around (x, y).
             G = obj.G; ix = find(abs(G.x - x) <= half); iy = find(abs(G.y - y) <= half);
-            if isempty(ix) || isempty(iy), rgb = zeros(2, 2, 3); th = nan(2); return; end
+            if isempty(ix) || isempty(iy), rgb = 0.15 * ones(16, 16, 3); th = nan(16); return; end
             rgb = G.rgb(iy, ix, :); m = ~G.seen(iy, ix); rgb(repmat(m, 1, 1, 3)) = 0.15;
             th = G.th(iy, ix);
         end
