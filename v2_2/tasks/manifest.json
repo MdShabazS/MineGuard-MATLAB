@@ -109,12 +109,18 @@
       ]
     },
     "V22-T8": {
-      "owner": "Danish",
+      "owner": "Shabaz",
       "kind": "TEST",
       "dependsOn": [
         "V22-T6",
         "V22-T13",
-        "V22-T14"
+        "V22-T14",
+        "V22-T15",
+        "V22-T16",
+        "V22-T17",
+        "V22-T18",
+        "V22-T19",
+        "V22-T20"
       ],
       "title": "Windows acceptance, guide demo script and V2.2 release record",
       "evidence": "v2_2/evidence/V22-T8.md",
@@ -222,6 +228,87 @@
         "Live orthomosaic: the simulated RGB frames are projected onto the field with the exact camera model as the drone flies (map builds under the drone)",
         "Cleaner 3D: studio look, drone with spinning rotors and ground shadow, suspected anomalies as score-coloured pins, progress and time left",
         "Same real pipeline, wording, truth-behind-evaluation and display-filter rules as V22-T13; tests on the owner's machine (Windows in V22-T8)"
+      ]
+    },
+    "V22-T15": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Defence mission brief and planning constraints in the 3D mission world",
+      "evidence": "v2_2/evidence/V22-T15.md",
+      "acceptance": [
+        "Mission brief card: task (NTS support), area, VIRTUAL grid references in WGS84/UTM/MGRS, threat assumptions, weather and wind limit, endurance vs 45 min, stand-off",
+        "Endurance/battery model with return-to-launch reserve shown in plan and HUD; wind setting; keep-out zones refuse a plan that crosses them",
+        "SIMULATION labels and wording rules; tests on the owner's machine"
+      ]
+    },
+    "V22-T16": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Candidate SHA polygons and NTS-style survey report",
+      "evidence": "v2_2/evidence/V22-T16.md",
+      "acceptance": [
+        "Suspected anomalies clustered into 'candidate SHA - recommended for technical survey' polygons (never CHA or cleared)",
+        "Survey report HTML/PDF plus CSV/GeoJSON with VIRTUAL coordinates, method, limitations and SIMULATION labels; truth never in the report",
+        "Tests on the owner's machine"
+      ]
+    },
+    "V22-T17": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Evidence drill-down and fusion explainer for suspected anomalies",
+      "evidence": "v2_2/evidence/V22-T17.md",
+      "acceptance": [
+        "Click a pin: RGB and thermal chips, score components, modalities, uncertainty, observation count; public data only",
+        "Tests on the owner's machine"
+      ]
+    },
+    "V22-T18": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Evaluation and honesty screens for the defence pitch",
+      "evidence": "v2_2/evidence/V22-T18.md",
+      "acceptance": [
+        "Pd/FAR (ROC) against synthetic ground truth with a threshold slider that explains the clean view; false alarms per ha with 95 % intervals",
+        "Sensor-honesty panel (what RGB/thermal/LiDAR can and cannot show; GPR and magnetometer as future payloads), comparison with manual clearance (about 44 m2 per deminer-day, GICHD average) framed as prioritisation, roadmap TRL 3-4 to TRL 6",
+        "Tests on the owner's machine"
+      ]
+    },
+    "V22-T19": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Defence terrain realism in the 3D mission world",
+      "evidence": "v2_2/evidence/V22-T19.md",
+      "acceptance": [
+        "Perimeter fence, minefield warning signs, surveyed lanes, vegetation, ground control station and vehicle at the launch point, realistic drone model (MATLAB-shipped STL loaded at runtime, not committed)",
+        "Animation stays near real time; tests on the owner's machine"
+      ]
+    },
+    "V22-T20": {
+      "owner": "Shabaz",
+      "kind": "BUILD",
+      "dependsOn": [
+        "V22-T14"
+      ],
+      "title": "Repo hygiene and documentation for the defence demo",
+      "evidence": "v2_2/evidence/V22-T20.md",
+      "acceptance": [
+        "Top-level README with a demo section, docs/INDEX for V2/V2.1/V2.2/V2.3, mineguard_setup adds the V2.2 paths, contradictory governance lines fixed, v2_3 README updated",
+        "Defence demo script and the dropped metal-detector objective stated plainly"
       ]
     }
   }

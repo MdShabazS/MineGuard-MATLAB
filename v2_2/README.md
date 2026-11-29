@@ -35,8 +35,14 @@
 | V22-T6 | Shabaz's Claude | V22-T5, V22-T9, V22-T11, V22-T12 | Satellite tab integrated into V2.1 mission control with offline fallback |
 | V22-T13 | Shabaz's Claude | V22-T6 | 3D mission world: plan the route, take off, live simulated sensors, suspected map |
 | V22-T14 | Shabaz's Claude | V22-T13 | 3D mission world refined: guided planning, live orthomosaic, cleaner 3D |
+| V22-T15 | Shabaz's Claude | V22-T14 | Defence mission brief and planning constraints |
+| V22-T16 | Shabaz's Claude | V22-T14 | Candidate SHA polygons and survey report |
+| V22-T17 | Shabaz's Claude | V22-T14 | Evidence drill-down and fusion explainer |
+| V22-T18 | Shabaz's Claude | V22-T14 | Evaluation and honesty screens |
+| V22-T19 | Shabaz's Claude | V22-T14 | Defence terrain realism |
+| V22-T20 | Shabaz's Claude | V22-T14 | Repo hygiene and documentation |
 | V22-T7 | Shabaz's Claude | V22-T6 | Mac verification of the satellite view at the final commit |
-| V22-T8 | Danish's Claude | V22-T6 | Windows acceptance, guide demo script and V2.2 release record |
+| V22-T8 | Shabaz's Claude | V22-T6 | Windows acceptance, guide demo script and V2.2 release record |
 
 **Parallel work:** after T1, T2 and T3 (both Shabaz) run in parallel. T4 waits for T3, T5 for T4 and T9 for T5, and T6 for T5 and T9 (added 2026-11-19). After T6, T7 (Mac) and T8 (Windows) run in parallel.
 

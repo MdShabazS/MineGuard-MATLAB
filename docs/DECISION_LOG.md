@@ -85,3 +85,7 @@ Shabaz rejected the 3D preview as unrealistic. It showed a dot for the drone and
 ## 2026-11-29 — V22-T14 3D mission world refinement
 
 Shabaz judged T13 not good enough for an international presentation. **V22-T14** (owner Shabaz, depends on V22-T13) adds guided planning, a live orthomosaic from the simulated RGB camera, and cleaner 3D. **V22-T8 also depends on V22-T14.**
+
+## 2026-11-29 — Defence demo upgrade; V22-T8 moved to Shabaz
+
+Shabaz asked for a defence-level demo for Indian defence officials and future funding, built with multi-agent research and a repo audit (`v2_2/docs/DEFENCE_DEMO_PLAN.md`). Tasks **V22-T15 to T20** were added (owner Shabaz). **V22-T8** moved from Danish to Shabaz at Shabaz's choice: Danish is not yet a collaborator, and the Windows part of T8 needs Rahil or Danish or is recorded as NOT RUN. A backup of the previous state is kept as the tag `backup/v2.2-demo-2026-11-29`.

@@ -65,7 +65,7 @@
       "completedOn": "2026-11-28"
     },
     "V22-T8": {
-      "owner": "Danish",
+      "owner": "Shabaz",
       "state": "TODO",
       "evidence": null
     },
@@ -122,6 +122,36 @@
       "startedOn": "2026-11-29",
       "completedBy": "Shabaz",
       "completedOn": "2026-11-29"
+    },
+    "V22-T15": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
+    },
+    "V22-T16": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
+    },
+    "V22-T17": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
+    },
+    "V22-T18": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
+    },
+    "V22-T19": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
+    },
+    "V22-T20": {
+      "owner": "Shabaz",
+      "state": "TODO",
+      "evidence": null
     }
   }
 }

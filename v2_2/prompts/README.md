@@ -23,6 +23,6 @@ I'm Danish, let's do V22-T8
 | V22-T13 | Shabaz | [V22-T13.md](V22-T13.md) |
 | V22-T6 | Shabaz | [V22-T6.md](V22-T6.md) |
 | V22-T7 | Shabaz | [V22-T7.md](V22-T7.md) |
-| V22-T8 | Danish | [V22-T8.md](V22-T8.md) |
+| V22-T8 | Shabaz | [V22-T8.md](V22-T8.md) |
 
 **First time on a machine** (for example Danish's new MATLAB install): Claude runs [ENV_CHECK.md](ENV_CHECK.md) before any task and walks you through installing anything missing, one step at a time.
