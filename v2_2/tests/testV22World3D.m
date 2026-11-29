@@ -255,11 +255,12 @@ app.setEvaluation(true);
 verifyTrue(tc, isvalid(app.EvalFig), 'ticking Evaluation opens the evaluation and impact window');
 tabs = string(get(findall(app.EvalFig, 'Type', 'uitab'), 'Title'));
 verifyEqual(tc, sort(tabs), sort(["Detection vs false alarms"; "Sensor capability"; "Impact vs manual clearance"; "Roadmap"]));
-txt = lower(strjoin(string(get(findall(app.EvalFig, 'Type', 'uitextarea'), 'Value')), " "));
+vals = get(findall(app.EvalFig, 'Type', 'uitextarea'), 'Value'); vals = vertcat(vals{:});
+txt = lower(strjoin(string(vals), " "));
 verifySubstring(tc, txt, "synthetic"); verifySubstring(tc, txt, "not validated"); verifySubstring(tc, txt, "prioritisation");
 verifySubstring(tc, txt, "deminer-days"); verifySubstring(tc, txt, "trl");
 tbl = findall(app.EvalFig, 'Type', 'uitable'); verifyNumElements(tc, tbl, 1);
 verifyTrue(tc, any(contains(string(tbl.Data(:, 4)), "Future payload")), 'GPR and magnetometer shown as future payloads');
-w = mgv22.wording(); bad = ["mine found", "mines found", "mine detected", "mine-free", "hazard-free"];
+bad = ["mine found", "mines found", "mine detected", "mine-free", "hazard-free"];
 verifyFalse(tc, any(arrayfun(@(x) contains(txt, x), bad)));
 end

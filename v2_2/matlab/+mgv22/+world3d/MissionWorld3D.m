@@ -45,6 +45,7 @@ classdef MissionWorld3D < handle
         KeepOuts = {}                           % V22-T15 keep-out (no-fly) polygons, ENU m
         EventDetails = []                       % V22-T17 full public detector events (features, score components, validity)
         InspectFig = []
+        EvalFig = []                            % V22-T18 evaluation and impact window
         Sha = table()                           % V22-T16 candidate SHA polygons (from the displayed suspected anomalies)
         ShaH = gobjects(0)
         LastReport = strings(0, 1)              % V22-T16 files of the last survey report
@@ -290,6 +291,67 @@ classdef MissionWorld3D < handle
                     'FontWeight', 'bold', 'FontSize', 10, 'HorizontalAlignment', 'center', 'PickableParts', 'none');
             end
             obj.updateResultText(true);
+            obj.showEvaluation();
+        end
+
+        function showEvaluation(obj)
+            %SHOWEVALUATION V22-T18 evaluation and impact window (after the flight, behind the Evaluation box):
+            %   detection vs false alarms against SYNTHETIC ground truth with the clean-view threshold marked, the
+            %   sensor-honesty table, the comparison with manual clearance framed as prioritisation, and the roadmap.
+            if obj.Phase ~= "DONE" || isempty(obj.Evaluation), error('mgv22:NoMission', 'Fly a mission first.'); end
+            E = obj.Evaluation;
+            if ~isempty(obj.EvalFig) && isvalid(obj.EvalFig), delete(obj.EvalFig); end
+            f = uifigure('Name', 'MineGuard — evaluation and impact (SIMULATION, synthetic ground truth)', 'Position', [140 110 980 600], ...
+                'Color', obj.Panel, 'Visible', obj.Figure.Visible);
+            theme(f, "dark"); obj.EvalFig = f;
+            g = uigridlayout(f, [2 1], 'RowHeight', {'1x', 30}, 'BackgroundColor', obj.Panel);
+            tg = uitabgroup(g);
+            t1 = uitab(tg, 'Title', 'Detection vs false alarms'); g1 = uigridlayout(t1, [1 2], 'ColumnWidth', {'1.4x', '1x'});
+            ax = uiaxes(g1); hold(ax, 'on'); grid(ax, 'on');
+            if ~isempty(E.curve)
+                c = E.curve; plot(ax, c.fa_per_ha, 100 * c.detection, '-o', 'LineWidth', 2, 'Color', obj.Accent, 'MarkerSize', 4);
+                k = find(c.threshold >= obj.CleanMinScore, 1, 'last');
+                if ~isempty(k), plot(ax, c.fa_per_ha(k), 100 * c.detection(k), 'p', 'MarkerSize', 16, 'MarkerFaceColor', [1 0.6 0.1], 'MarkerEdgeColor', 'k'); end
+            end
+            xlabel(ax, 'False alarms per hectare (in the survey area)'); ylabel(ax, 'Synthetic targets detected [%]'); ylim(ax, [0 100]);
+            title(ax, 'Operating curve as the score threshold is lowered (SIMULATION)');
+            if E.n_visible > 0, ci = sprintf('%.0f–%.0f %%', 100 * E.ci(1), 100 * E.ci(2)); else, ci = 'n/a'; end
+            L1 = [sprintf("Synthetic targets placed: %d (%d with a visible surface signature)", E.n_targets, E.n_visible); ...
+                sprintf("Detected (visible signature): %d of %d, 95 %% interval %s", E.tp_visible, E.n_visible, ci); ...
+                sprintf("False alarms in the area: %d = %.1f per ha (95 %% interval %.1f–%.1f)", E.fp_in_field, E.fa.per_ha, E.fa.lo_per_ha, E.fa.hi_per_ha); ...
+                sprintf("Star: the clean-view threshold (score >= %.2f) used after landing.", obj.CleanMinScore); ""; ...
+                "Ground truth = SYNTHETIC targets placed by the simulator. One small run: the intervals are wide."; ...
+                "Detection capability is NOT validated; real performance needs sensor data and field trials."];
+            uitextarea(g1, 'Value', cellstr(L1), 'Editable', 'off', 'FontSize', 13, 'FontColor', obj.Fg, 'BackgroundColor', [0.05 0.06 0.08]);
+            t2 = uitab(tg, 'Title', 'Sensor capability'); g2 = uigridlayout(t2, [1 1]);
+            S = ["RGB camera (simulated)", "Surface disturbance, colour/texture contrast, debris", "Buried objects, objects under vegetation, night", "In MineGuard";
+                 "Thermal LWIR (simulated)", "Temperature contrast of disturbed soil (best at dawn/dusk)", "Deep or long-buried objects; works only with thermal contrast", "In MineGuard";
+                 "LiDAR (simulated)", "Micro-relief: craters, trenches, mounds, ground disturbance", "Objects flush with the ground; what lies below the surface", "In MineGuard";
+                 "Ground-penetrating radar", "Subsurface objects incl. low-metal (research systems)", "Wet or cluttered soil degrades it; low and slow flight needed", "Future payload";
+                 "Magnetometer", "Ferrous objects, UXO", "Low-metal mines; the drone's own magnetic noise", "Future payload"];
+            uitable(g2, 'Data', cellstr(S), 'ColumnName', {'Sensor', 'Can show', 'Cannot show', 'Status'}, 'ColumnWidth', {190, 300, 300, 110}, 'FontSize', 12);
+            t3 = uitab(tg, 'Title', 'Impact vs manual clearance'); g3 = uigridlayout(t3, [1 1]);
+            rate = 44; a = E.area_m2; ha = a / 1e4;
+            L3 = [sprintf("Survey area: %.0f m² (%.2f ha). Simulated drone survey: %.1f min of flight.", a, ha, E.flight_s / 60); ""; ...
+                sprintf("Manual clearance of the same area at about %d m² per deminer-day (GICHD average; site conditions vary widely): about %.0f deminer-days.", rate, a / rate); ...
+                sprintf("Per hectare: about %.0f deminer-days. Per km²: about %.0f deminer-days.", 1e4 / rate, 1e6 / rate); ""; ...
+                "How MineGuard would help: as a PRIORITISATION aid for non-technical survey, it shows where deminers should go first"; ...
+                "(candidate SHAs recommended for technical survey) and keeps people out of the area while the drone flies (stand-off)."; ...
+                "It does not clear land, does not certify land and does not replace deminers or technical survey."; ""; ...
+                "Context (sources in v2_2/docs/DEFENCE_DEMO_PLAN.md): about 2 million mines were laid in Op Parakram (Landmine Monitor);"; ...
+                "LoC mines are still set off by forest fires (Mine Action Review 2025); HQ Northern Command RFI (Dec 2024, secondary source)"; ...
+                "asked for mine/IED-detecting mini-UAVs with >= 45 min endurance."];
+            uitextarea(g3, 'Value', cellstr(L3), 'Editable', 'off', 'FontSize', 13, 'FontColor', obj.Fg, 'BackgroundColor', [0.05 0.06 0.08]);
+            t4 = uitab(tg, 'Title', 'Roadmap'); g4 = uigridlayout(t4, [1 1]);
+            L4 = ["NOW — TRL 3–4: simulation concept demonstrator (this application): mission planning, simulated RGB/thermal/LiDAR, fusion,"; ...
+                "   candidate SHA mapping, honest evaluation against synthetic ground truth, NTS-style report."; ""; ...
+                "NEXT — TRL 4–5: real sensor datasets (thermal/RGB/LiDAR over seeded inert targets), detector retrained and re-evaluated on a sealed test."; ...
+                "THEN — TRL 5–6: payload integration (thermal + LiDAR, later GPR/magnetometer with Indian partners) on a survey quad; field trial on a"; ...
+                "   known test range with the Army Corps of Engineers; validated detection and false-alarm rates with confidence intervals."; ...
+                "FUNDING PATH: iDEX (DISC / Open Challenge up to ₹1.5 Cr; Prime up to ₹10 Cr), milestone-based; Atmanirbhar (indigenous) content."; ""; ...
+                "Wording: suspected anomaly, indirect evidence, candidate SHA for technical survey, prioritisation aid."];
+            uitextarea(g4, 'Value', cellstr(L4), 'Editable', 'off', 'FontSize', 13, 'FontColor', obj.Fg, 'BackgroundColor', [0.05 0.06 0.08]);
+            uilabel(g, 'Text', char(mgv22.wording().suspected + "  ·  evaluation against SYNTHETIC targets only"), 'FontColor', [1 0.6 0.5], 'FontWeight', 'bold');
         end
 
         function inspectEvent(obj, k)
@@ -378,6 +440,7 @@ classdef MissionWorld3D < handle
             obj.Stop = true;
             if ~isempty(obj.BriefFig) && isvalid(obj.BriefFig), delete(obj.BriefFig); end
             if ~isempty(obj.InspectFig) && isvalid(obj.InspectFig), delete(obj.InspectFig); end
+            if ~isempty(obj.EvalFig) && isvalid(obj.EvalFig), delete(obj.EvalFig); end
             if obj.isOpen(), delete(obj.Figure); end
             obj.Priv = [];
         end
@@ -1207,9 +1270,12 @@ classdef MissionWorld3D < handle
             if ~isempty(ev), inF = inpolygon([ev.x_est_m]', [ev.y_est_m]', obj.Corners(:, 1), obj.Corners(:, 2)); end
             area = polyarea(obj.Corners(:, 1), obj.Corners(:, 2));
             fa = mgv22.evaluation.falseAlarmRate(nnz(inF & ~isTP), area);
+            sc = [ev.model_score]';
+            if any(inF), curve = mgv22.evaluation.detectionCurve(sc(inF), isTP(inF), max(nV, 1), area); else, curve = []; end
             obj.Evaluation = struct('targets', table(double(T.x_east_m), double(T.y_north_m), string(T.surface_signature), matched, ...
                 'VariableNames', ["x_east_m", "y_north_m", "surface_signature", "matched"]), 'tp_visible', tp, 'n_visible', nV, ...
-                'ci', [lo hi], 'fa', fa, 'n_targets', nT, 'fp_in_field', nnz(inF & ~isTP));
+                'ci', [lo hi], 'fa', fa, 'n_targets', nT, 'fp_in_field', nnz(inF & ~isTP), 'curve', curve, 'area_m2', area, ...
+                'flight_s', obj.Eng.time());
             obj.Controls.evaluation.Enable = 'on'; obj.Controls.again.Enable = 'on';
             obj.applyCleanView(true);
             obj.Controls.report.Enable = 'on';
