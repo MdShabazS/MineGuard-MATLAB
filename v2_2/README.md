@@ -44,7 +44,7 @@
 | V22-T7 | Shabaz's Claude | V22-T6 | Mac verification of the satellite view at the final commit |
 | V22-T8 | Shabaz's Claude | V22-T6 | Windows acceptance, guide demo script and V2.2 release record |
 
-**Parallel work:** after T1, T2 and T3 (both Shabaz) run in parallel. T4 waits for T3, T5 for T4 and T9 for T5, and T6 for T5 and T9 (added 2026-11-19). After T6, T7 (Mac) and T8 (Windows) run in parallel.
+**Parallel work:** after T1, T2 and T3 (both Shabaz) run in parallel. T4 waits for T3, T5 for T4 and T9 for T5, and T6 for T5 and T9 (added 2026-11-19). After T6, T7 (Mac) and T8 (Windows) run in parallel. T10 needed only T1; T11 waited for T5, T9 and T10, T12 for T9, and T6 for T11 and T12. T13 (3D mission world) followed T6 and T14 followed T13. The defence demo tasks T15 to T20 (all Shabaz, [docs/DEFENCE_DEMO_PLAN.md](docs/DEFENCE_DEMO_PLAN.md)) each depend only on T14 and can run in parallel; T8 (release record) comes after them.
 
 ### V22-T1 — Phase plan, task tracking, owner-merges rule and V2.2 CI gate
 **Owner:** Shabaz's Claude · **Kind:** DOC · **Depends on:** nothing · **Evidence:** `v2_2/evidence/V22-T1.md`
@@ -100,7 +100,7 @@
 - Tile load, credits, theme and offline fallback observed on the Mac; log committed, no tiles committed unless T3 allows
 
 ### V22-T8 — Windows acceptance, guide demo script and V2.2 release record
-**Owner:** Danish's Claude · **Kind:** TEST · **Depends on:** V22-T6 · **Evidence:** `v2_2/evidence/V22-T8.md`
+**Owner:** Shabaz's Claude (moved from Danish on 2026-11-29) · **Kind:** TEST · **Depends on:** V22-T6, T13–T20 · **Evidence:** `v2_2/evidence/V22-T8.md`
 
 - Full regression and a satellite acceptance run on Windows at the final SHA
 - Demo script updated with the ENH-010 Ballari-to-BITM storyboard and the satellite tab

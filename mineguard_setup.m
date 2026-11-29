@@ -2,9 +2,10 @@ function report = mineguard_setup()
 %MINEGUARD_SETUP Add the MineGuard MATLAB folders to the path and report missing toolboxes (docs/SETUP.md).
 %   mineguard_setup              run from anywhere; uses the folder this file is in as the repository root
 %   report = mineguard_setup()   struct: root, release, missing_required, missing_optional
-%   Adds matlab/, v2/matlab and v2_1/matlab. It installs nothing and changes no saved path.
+%   Adds matlab/, v2/matlab, v2/enhancements, v2_1/matlab and v2_2/matlab. It installs nothing and changes no saved path.
+%   V2.2 demo after setup:  app = mgv22MissionWorld3D();   or  mgv21MissionControl  -> BITM VIEWS
 root = fileparts(mfilename('fullpath'));
-for p = ["matlab", fullfile("v2", "matlab"), fullfile("v2_1", "matlab")]
+for p = ["matlab", fullfile("v2", "matlab"), fullfile("v2", "enhancements"), fullfile("v2_1", "matlab"), fullfile("v2_2", "matlab")]
     addpath(fullfile(root, p));
 end
 v = ver; installed = string({v.Name});
