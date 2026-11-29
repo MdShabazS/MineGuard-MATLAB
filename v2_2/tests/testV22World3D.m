@@ -208,3 +208,26 @@ verifyError(tc, @() app.plan(), 'mgv22:KeepOutConflict');
 verifySubstring(tc, string(app.StatusText.Text), "keep-out");
 cb = app.Controls.clearKeep.ButtonPushedFcn; cb(app.Controls.clearKeep, []); app.plan(); verifyEqual(tc, app.Phase, "PLANNED");
 end
+
+function testCandidateShaAndSurveyReport(tc)
+% V22-T16: candidate SHA polygons from the displayed suspected anomalies, and the survey report (VIRTUAL coordinates)
+app = openApp(tc); app.plan(); app.fly(MaxTicks=500, AutoChase=false);
+verifyEqual(tc, string(app.Controls.report.Enable), "on", 'report available after landing');
+app.Controls.minScore.Value = 0; app.Controls.inField.Value = false; cb = app.Controls.minScore.ValueChangedFcn; cb(app.Controls.minScore, []);
+if numel(app.Events) >= 2
+    verifyGreaterThan(tc, height(app.Sha), 0, 'candidate SHA polygons are drawn');
+    verifyTrue(tc, all(contains(app.Sha.label, "CANDIDATE SHA")) && all(contains(app.Sha.label, "SIMULATION")));
+end
+f = tc.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+files = app.writeReport(fullfile(f.Folder, 'rep'));
+verifyTrue(tc, all(isfile(files)));
+html = fileread(files(endsWith(files, ".html")));
+verifySubstring(tc, html, "SIMULATION"); verifySubstring(tc, html, "VIRTUAL");
+verifyFalse(tc, contains(lower(html), "evaluation only") || contains(lower(html), "matched"), 'no synthetic-target positions or evaluation results in the operator report');
+verifyFalse(tc, any(arrayfun(@(x) contains(lower(html), x), ["mine found", "mines found", "mine-free", "hazard-free"])));
+csv = fileread(files(endsWith(files, ".csv"))); verifySubstring(tc, csv, "VIRTUAL");
+gj = jsondecode(fileread(files(endsWith(files, ".geojson")))); verifyTrue(tc, gj.properties.simulation);
+root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+verifyError(tc, @() app.writeReport(fullfile(root, 'tmp_report_should_fail')), ?MException, 'reports are never written into the repository');
+app.newPlan(); verifyEqual(tc, string(app.Controls.report.Enable), "off"); verifyEmpty(tc, app.Sha);
+end

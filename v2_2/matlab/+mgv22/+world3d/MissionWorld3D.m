@@ -43,6 +43,9 @@ classdef MissionWorld3D < handle
         Fence = gobjects(0)                     % V22-T19 perimeter fence and warning signs around the survey area
         ScenarioName = "VIRTUAL western-border plain (fictitious, SIMULATION)"
         KeepOuts = {}                           % V22-T15 keep-out (no-fly) polygons, ENU m
+        Sha = table()                           % V22-T16 candidate SHA polygons (from the displayed suspected anomalies)
+        ShaH = gobjects(0)
+        LastReport = strings(0, 1)              % V22-T16 files of the last survey report
         KeepOutH = gobjects(0)
         Brief = []                              % V22-T15 last mission brief (mgv22.defence.missionBrief)
         BriefFig = []
@@ -55,6 +58,7 @@ classdef MissionWorld3D < handle
         RotorAngle = 0; Hfov = 70; ImgW = 320
     end
     properties (Constant)
+        VirtualOrigin = [-20 75 0]              % FICTITIOUS demo origin (open sea, southern Indian Ocean), never a real site
         Airframes = struct('name', {"Survey quad (heavy-lift, 977 Wh)", "Small quad (99 Wh)"}, ...
             'BatteryWh', {977, 99}, 'CruisePowerW', {900, 220}, 'HoverPowerW', {820, 180})   % SIMULATED parameters
         BannerText = "SIMULATION ONLY — virtual field, simulated drone and sensors — suspected anomalies are indirect evidence, NOT verified mines"
@@ -235,7 +239,8 @@ classdef MissionWorld3D < handle
         function newPlan(obj)
             %NEWPLAN Back to planning, keeping the area and the take-off.
             if obj.Phase == "FLYING", return; end
-            obj.setEvaluation(false); obj.applyCleanView(false); obj.resetFlightGraphics(); obj.clearMarks();
+            obj.setEvaluation(false); obj.applyCleanView(false); obj.resetFlightGraphics(); obj.clearMarks(); obj.drawSha([]);
+            obj.Controls.report.Enable = 'off';
             obj.Priv = []; obj.Eng = []; obj.Sys = []; obj.Det = []; obj.Events = []; obj.Evaluation = [];
             obj.Phase = "PLAN"; obj.setFlyingControls(false); obj.Controls.evaluation.Enable = "off"; obj.Controls.fly.Enable = "on";
             obj.ResultText.Text = 'Results appear after the mission.'; obj.drawPlanMarks(); obj.previewRoute(true);
@@ -283,6 +288,31 @@ classdef MissionWorld3D < handle
                     'FontWeight', 'bold', 'FontSize', 10, 'HorizontalAlignment', 'center', 'PickableParts', 'none');
             end
             obj.updateResultText(true);
+        end
+
+        function files = writeReport(obj, folder)
+            %WRITEREPORT V22-T16 NTS-style survey report of the last mission: report.html (+ PDF and snapshot),
+            %   anomalies.csv and sha.geojson with VIRTUAL coordinates at the fictitious origin. Public data only
+            %   (no synthetic targets or evaluation). Default folder: ~/Documents/MineGuard_reports/<time> (never
+            %   inside the repository). Opens the HTML in the browser when the window is visible.
+            if obj.Phase ~= "DONE", error('mgv22:NoMission', 'Fly a mission before writing the survey report.'); end
+            if nargin < 2
+                home = getenv('HOME'); if isempty(home), home = getenv('USERPROFILE'); end
+                folder = fullfile(home, 'Documents', 'MineGuard_reports', char(datetime('now', 'Format', 'yyyyMMdd_HHmmss')));
+            end
+            ev = obj.Events; C = obj.Controls;
+            R = struct('brief', string(obj.Brief.lines), 'area_polygon', obj.Corners, 'takeoff', obj.TakeoffXY, ...
+                'coverage', obj.CoverageFraction, 'events', ev, 'sha', obj.Sha, 'figure', obj.Figure, 'origin', obj.VirtualOrigin, ...
+                'stats', [sprintf("Area mapped by the simulated RGB camera: %.0f %%", 100 * obj.CoverageFraction); ...
+                          sprintf("Suspected anomalies: %d in total; %d shown with display filter (min score %.2f, area only %s)", ...
+                              numel(ev), obj.ShownMarks, C.minScore.Value, string(C.inField.Value)); ...
+                          sprintf("Candidate SHA polygons from the displayed anomalies: %d", height(obj.Sha)); ...
+                          "Detection capability is NOT validated: see the evaluation screen (synthetic targets only)."]);
+            files = mgv22.defence.surveyReport(R, folder);
+            obj.LastReport = files;
+            obj.status("Survey report written: " + string(folder));
+            html = files(endsWith(files, ".html"));
+            if obj.Figure.Visible == "on" && ~isempty(html), web(char(html(1)), '-browser'); end
         end
 
         function r = results(obj)
@@ -340,7 +370,7 @@ classdef MissionWorld3D < handle
         end
 
         function buildToolbar(obj, parent, fg)
-            t = uigridlayout(parent, [1 10], 'ColumnWidth', {70, 70, 80, 80, 20, 120, 70, 110, 100, '1x'}, 'Padding', 0, 'ColumnSpacing', 4, 'BackgroundColor', obj.Bg);
+            t = uigridlayout(parent, [1 11], 'ColumnWidth', {70, 70, 80, 80, 12, 120, 60, 100, 90, '1x', 120}, 'Padding', 0, 'ColumnSpacing', 4, 'BackgroundColor', obj.Bg);
             C = obj.Controls;
             C.camOrbit = uibutton(t, 'state', 'Text', 'Orbit', 'ValueChangedFcn', @(~, ~) obj.guard(@() obj.setCamera("Orbit")));
             C.camFollow = uibutton(t, 'state', 'Text', 'Follow', 'ValueChangedFcn', @(~, ~) obj.guard(@() obj.setCamera("Follow")));
@@ -357,6 +387,9 @@ classdef MissionWorld3D < handle
             sl = uigridlayout(t, [1 2], 'ColumnWidth', {70, '1x'}, 'Padding', 0, 'BackgroundColor', obj.Bg);
             uilabel(sl, 'Text', 'Min score', 'FontColor', fg);
             C.minScore = uislider(sl, 'Limits', [0 1], 'Value', 0, 'MajorTicks', [], 'MinorTicks', [], 'ValueChangedFcn', @(~, ~) obj.redrawMarks());
+            C.report = uibutton(t, 'Text', 'Survey report', 'FontWeight', 'bold', 'Enable', 'off', ...
+                'Tooltip', 'NTS-style report (HTML/PDF, CSV, GeoJSON) with VIRTUAL coordinates, saved outside the repository', ...
+                'ButtonPushedFcn', @(~, ~) obj.guard(@() obj.writeReport()));
             obj.Controls = C;
         end
 
@@ -812,7 +845,7 @@ classdef MissionWorld3D < handle
 
         function B = makeBrief(obj, pub, rep)
             a = obj.airframe(); C = obj.Controls;
-            B = mgv22.defence.missionBrief(pub, rep, GsdCm=100 * 2 * C.alt.Value * tand(obj.Hfov / 2) / obj.ImgW, WindMps=C.wind.Value, ...
+            B = mgv22.defence.missionBrief(pub, rep, AnchorLla=obj.VirtualOrigin, GsdCm=100 * 2 * C.alt.Value * tand(obj.Hfov / 2) / obj.ImgW, WindMps=C.wind.Value, ...
                 BatteryWh=a.BatteryWh, CruisePowerW=a.CruisePowerW, HoverPowerW=a.HoverPowerW);
         end
 
@@ -1055,7 +1088,25 @@ classdef MissionWorld3D < handle
                     scatter3(ax, x, y, top, 70, col, 'filled', 'MarkerEdgeColor', 'k', 'DisplayName', 'SUSPECTED anomaly (SIMULATION)', 'PickableParts', 'none'), ...
                     scatter3(ax, x, y, z + 0.15, 30, col, 'LineWidth', 1.5, 'PickableParts', 'none')];
             end
+            obj.drawSha(idx);
             if obj.Phase == "DONE", obj.updateResultText(obj.Controls.evaluation.Value); end
+        end
+
+        function drawSha(obj, idx)
+            %DRAWSHA Candidate SHA polygons (V22-T16) from the suspected anomalies currently shown (after landing).
+            h = obj.ShaH(isgraphics(obj.ShaH)); if ~isempty(h), delete(h); end
+            obj.ShaH = gobjects(0); obj.Sha = table();
+            if obj.Phase ~= "DONE" || isempty(idx), return; end
+            obj.Sha = mgv22.defence.candidateSHA(obj.Events(idx));
+            ax = obj.Axes3D;
+            for k = 1:height(obj.Sha)
+                P = obj.Sha.polygon{k}; Q = obj.densify(P(1:end-1, :), true);
+                obj.ShaH(end+1) = patch(ax, Q(:, 1), Q(:, 2), obj.zAt(Q(:, 1), Q(:, 2)) + 0.22, [1 0.45 0.05], 'FaceAlpha', 0.30, ...
+                    'EdgeColor', [1 0.55 0.1], 'LineWidth', 2, 'PickableParts', 'none', 'DisplayName', 'Candidate SHA (SIMULATION)');
+                c = obj.Sha.centroid_xy(k, :);
+                obj.ShaH(end+1) = text(ax, c(1), c(2), obj.zAt(c(1), c(2)) + 4.2, obj.Sha.id(k), ...
+                    'Color', 'w', 'FontSize', 8, 'FontWeight', 'bold', 'BackgroundColor', [0.75 0.32 0.02], 'HorizontalAlignment', 'center', 'PickableParts', 'none');
+            end
         end
 
         function clearMarks(obj)
@@ -1096,6 +1147,7 @@ classdef MissionWorld3D < handle
                 'ci', [lo hi], 'fa', fa, 'n_targets', nT, 'fp_in_field', nnz(inF & ~isTP));
             obj.Controls.evaluation.Enable = 'on'; obj.Controls.again.Enable = 'on';
             obj.applyCleanView(true);
+            obj.Controls.report.Enable = 'on';
             obj.updateSteps(); obj.updateResultText(false);
             obj.Hud.Text = sprintf(' MISSION %s  ·  area mapped %.0f %%  ·  %d suspected anomalies  ·  LiDAR %d pts  ·  mosaic %d frames', ...
                 string(obj.Eng.Phase), 100 * obj.CoverageFraction, numel(ev), obj.CloudPoints, obj.MosaicFrames);
@@ -1106,8 +1158,8 @@ classdef MissionWorld3D < handle
         function updateResultText(obj, withEval)
             if obj.Phase ~= "DONE", return; end
             w = mgv22.wording(); n = numel(obj.Events);
-            txt = sprintf('RESULT  ·  area mapped %.0f %%  ·  %d suspected anomalies (%d shown by the display filter)\n%s', ...
-                100 * obj.CoverageFraction, n, obj.ShownMarks, w.suspected);
+            txt = sprintf('RESULT  ·  area mapped %.0f %%  ·  %d suspected anomalies (%d shown by the display filter)  ·  %d candidate SHAs recommended for technical survey\n%s', ...
+                100 * obj.CoverageFraction, n, obj.ShownMarks, height(obj.Sha), w.suspected);
             if n == 0, txt = txt + " " + w.no_detection; end
             if withEval && ~isempty(obj.Evaluation)
                 E = obj.Evaluation;
