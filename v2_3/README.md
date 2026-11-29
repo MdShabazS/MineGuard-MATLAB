@@ -1,6 +1,6 @@
 # MineGuard V2.3: 3D mission world (planned)
 
-**Update 2026-11-29:** for Shabaz's demo, V23-T1 to T3 are pulled forward into **V22-T13** (3D mission world). V2.3 keeps whatever is left after T13.
+**Update 2026-11-29:** for Shabaz's demo, V23-T1 to T3 were delivered early in V2.2 as **V22-T13** (3D mission world) and **V22-T14** (guided planning, live orthomosaic, cleaner 3D), both DONE on `main`. The defence features (mission brief and constraints, candidate SHA and survey report, evidence drill-down, evaluation and honesty screens, terrain realism) are planned as **V22-T15 to V22-T19** ([defence demo plan](../v2_2/docs/DEFENCE_DEMO_PLAN.md)). V2.3 keeps whatever is left after those (V23-T4 Windows acceptance and anything not delivered).
 
 **Status:** planned, not started. V2.3 starts when **V22-T8** (V2.2 Windows acceptance and release) is DONE on `main`. Until then this folder holds only the plan.
 

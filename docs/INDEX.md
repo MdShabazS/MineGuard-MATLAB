@@ -76,11 +76,47 @@
 | Nov 2 delivery/release checklist | [DELIVERY.md](DELIVERY.md) |
 | Portal installation and limitations | [../portal/README.md](../portal/README.md) |
 
-## 5. Machine-readable authority
+## 5. V2 — high-fidelity mission simulation (10/10 DONE)
+| Topic | Document |
+|---|---|
+| Overview, ownership (historical) and task plan | [../v2/README.md](../v2/README.md) |
+| System requirements (Phase-1 objective 2, metal-detector coil, excluded) | [../v2/docs/V2_SYSTEM_REQUIREMENTS.md](../v2/docs/V2_SYSTEM_REQUIREMENTS.md) |
+| Technical architecture | [../v2/docs/V2_TECHNICAL_ARCHITECTURE.md](../v2/docs/V2_TECHNICAL_ARCHITECTURE.md) |
+| Final engineering report and demo script | [V2_FINAL_ENGINEERING_REPORT.md](../v2/docs/V2_FINAL_ENGINEERING_REPORT.md) · [V2_FINAL_DEMO_SCRIPT.md](../v2/docs/V2_FINAL_DEMO_SCRIPT.md) |
+| V2-007..V2-010 governance delegation (historical) | [../v2/docs/V2_GOVERNANCE_DELEGATION.md](../v2/docs/V2_GOVERNANCE_DELEGATION.md) |
+| Tasks and statuses | [../v2/tasks/manifest.json](../v2/tasks/manifest.json) · [../v2/tasks/status.json](../v2/tasks/status.json) |
+
+## 6. V2.1 — interactive synthetic scenarios (8/8 DONE)
+| Topic | Document |
+|---|---|
+| Overview and launch (`mgv21MissionControl`) | [../v2_1/README.md](../v2_1/README.md) |
+| Contract, architecture, acceptance matrix | [V21_CONTRACT.md](../v2_1/docs/V21_CONTRACT.md) · [V21_ARCHITECTURE.md](../v2_1/docs/V21_ARCHITECTURE.md) · [V21_ACCEPTANCE_MATRIX.md](../v2_1/docs/V21_ACCEPTANCE_MATRIX.md) |
+| Research, integration handoff, release record | [V21_RESEARCH.md](../v2_1/docs/V21_RESEARCH.md) · [V21_INTEGRATION_HANDOFF.md](../v2_1/docs/V21_INTEGRATION_HANDOFF.md) · [V21_RELEASE.md](../v2_1/docs/V21_RELEASE.md) |
+
+## 7. V2.2 — BITM satellite views, cut/fill, field survey, 3D Mission World (in progress)
+| Topic | Document |
+|---|---|
+| Overview, task list and rules | [../v2_2/README.md](../v2_2/README.md) |
+| Defence demo plan (research, audit, V22-T15..T20) | [../v2_2/docs/DEFENCE_DEMO_PLAN.md](../v2_2/docs/DEFENCE_DEMO_PLAN.md) |
+| Defence demo pitch script | [../v2_2/docs/DEFENCE_DEMO_SCRIPT.md](../v2_2/docs/DEFENCE_DEMO_SCRIPT.md) |
+| 3D Mission World demo walk-through | [../v2_2/docs/DEMO_3D_MISSION_WORLD.md](../v2_2/docs/DEMO_3D_MISSION_WORLD.md) |
+| Honest evaluation and wording (0 of 13, false alarms per ha) | [../v2_2/docs/V22_T10_EVALUATION_AND_WORDING.md](../v2_2/docs/V22_T10_EVALUATION_AND_WORDING.md) |
+| Map source, licence and BITM location | [../v2_2/docs/V22_T3_MAP_SOURCE_AND_LOCATION.md](../v2_2/docs/V22_T3_MAP_SOURCE_AND_LOCATION.md) |
+| Drone landmine-survey research | [../v2_2/research/V22_RESEARCH_DRONE_LANDMINE_SURVEY.md](../v2_2/research/V22_RESEARCH_DRONE_LANDMINE_SURVEY.md) |
+| MATLAB entry points and tests | [../v2_2/matlab/README.md](../v2_2/matlab/README.md) · [../v2_2/tests/README.md](../v2_2/tests/README.md) |
+| Task prompts, manifest and statuses | [../v2_2/prompts/COMMON.md](../v2_2/prompts/COMMON.md) · [../v2_2/tasks/manifest.json](../v2_2/tasks/manifest.json) · [../v2_2/tasks/status.json](../v2_2/tasks/status.json) |
+
+## 8. V2.3 — 3D mission world (planned; core delivered early in V2.2)
+| Topic | Document |
+|---|---|
+| Plan and what moved into V2.2 | [../v2_3/README.md](../v2_3/README.md) |
+| 3D world design research | [../v2_3/research/V23_3D_WORLD_DESIGN.md](../v2_3/research/V23_3D_WORLD_DESIGN.md) |
+
+## 9. Machine-readable authority
 - `tasks/manifest.json` — owners and true dependencies.
 - `tasks/status.json` — proposed states, authoritative only when merged to `main`.
 - `tasks/updates.json` — evidence-backed plain-language guide work journal.
-- `scripts/task-gate.mjs` — dependency validation.
+- `scripts/task-gate.mjs` — dependency validation (V1); `scripts/v2-gate.mjs` and `scripts/v22-gate.mjs` for V2 and V2.2.
 - `.github/workflows/task-gate.yml` — GitHub CI checks task rules and portal JavaScript, **not** MATLAB.
 - `matlab/mineguard_environment_check.m` — Rahil's installed-release audit; run on Rahil's Windows laptop (MG-002).
 - `render.yaml` and `portal/` — guide static website, not yet deployed.
