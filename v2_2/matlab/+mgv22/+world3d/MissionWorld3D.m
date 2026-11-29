@@ -190,7 +190,7 @@ classdef MissionWorld3D < handle
                 if obj.Paused, drawnow; pause(0.05); t0 = tic; sim0 = eng.time(); continue; end
                 if ~eng.step(), break; end
                 if mod(eng.TickId, obj.RenderEvery) == 0
-                    obj.render(false);
+                    obj.safeRender(false);
                     if obj.Speed ~= "Max"
                         rate = 1 + (obj.Speed == "2x");
                         lag = (eng.time() - sim0) / rate - toc(t0);
@@ -200,8 +200,13 @@ classdef MissionWorld3D < handle
             end
             if ~isvalid(obj) || ~obj.isOpen(), return; end
             if ~eng.isTerminal(), eng.abort("stopped from the 3D mission world", "OPERATOR_ABORT"); end
-            obj.render(true);
-            obj.finish();
+            obj.safeRender(true);
+            try
+                obj.finish();
+            catch err                                       % never leave the controls locked in FLYING
+                obj.Phase = "DONE"; obj.setFlyingControls(false);
+                obj.status("Mission ended; results could not be completed: " + string(err.message), true);
+            end
         end
 
         function pauseResume(obj)
@@ -290,7 +295,8 @@ classdef MissionWorld3D < handle
         % ================================================================== UI
         function buildUi(obj, visible)
             bg = obj.Bg; panel = obj.Panel; fg = obj.Fg;
-            fig = uifigure('Name', 'MineGuard — 3D Mission World (SIMULATION ONLY)', 'Position', [30 30 1640 960], ...
+            scr = get(groot, 'ScreenSize'); wh = [min(1640, scr(3) - 40) min(960, scr(4) - 90)];   % fit a laptop screen
+            fig = uifigure('Name', 'MineGuard — 3D Mission World (SIMULATION ONLY)', 'Position', [20 40 wh], ...
                 'Color', bg, 'Visible', 'off', 'Tag', 'mgv22_world3d');
             theme(fig, "dark"); fig.CloseRequestFcn = @(~, ~) delete(obj); obj.Figure = fig;
             g = uigridlayout(fig, [2 1], 'RowHeight', {44, '1x'}, 'Padding', [8 6 8 8], 'RowSpacing', 6, 'BackgroundColor', bg);
@@ -599,39 +605,6 @@ classdef MissionWorld3D < handle
             set(obj.Mosaic, 'CData', RGB, 'AlphaData', A);
         end
 
-        function projectFrame(obj, smp, kind)
-            %PROJECTFRAME Project one simulated camera frame onto the mosaic grid with the exact pinhole model.
-            fp = smp.footprint_enu_m;
-            if size(fp, 1) < 3 || any(~isfinite(fp), 'all'), return; end
-            G = obj.G;
-            ix = G.x >= min(fp(:, 1)) & G.x <= max(fp(:, 1)); iy = G.y >= min(fp(:, 2)) & G.y <= max(fp(:, 2));
-            if ~any(ix) || ~any(iy), return; end
-            Xs = G.X(iy, ix); Ys = G.Y(iy, ix); Zs = G.Z(iy, ix) - 0.06;
-            inside = inpolygon(Xs, Ys, fp(:, 1), fp(:, 2));
-            if ~any(inside(:)), return; end
-            Pw = [Xs(inside) Ys(inside) Zs(inside) ones(nnz(inside), 1)]';
-            Pc = smp.T_world_sensor \ Pw; uvw = smp.K * Pc(1:3, :); u = uvw(1, :) ./ uvw(3, :); v = uvw(2, :) ./ uvw(3, :);
-            if kind == "rgb", [H, W, ~] = size(smp.image_rgb_uint8); else, [H, W] = size(smp.temperature_K); end
-            col = round(u); row = round(v); ok = col >= 1 & col <= W & row >= 1 & row <= H & uvw(3, :) > 0;
-            d = hypot(u - W / 2, v - H / 2) / W;                                % prefer the most nadir view of each cell
-            lin = find(inside); [r0, c0] = ind2sub(size(inside), lin(ok));
-            rows = find(iy); cols = find(ix); gi = sub2ind(size(G.X), rows(r0), cols(c0));
-            pix = sub2ind([H W], row(ok), col(ok)); dd = d(ok);
-            gi = gi(:); pix = pix(:); dd = dd(:);
-            if kind == "rgb"
-                better = dd < G.best(gi);
-                gi = gi(better); pix = pix(better); dd = dd(better);
-                I = double(smp.image_rgb_uint8) / 255;
-                for ch = 1:3, P = I(:, :, ch); Cc = G.rgb(:, :, ch); Cc(gi) = P(pix); G.rgb(:, :, ch) = Cc; end
-                G.best(gi) = dd; G.seen(gi) = true;
-            else
-                Kt = smp.temperature_K; good = smp.valid_pixel_mask(pix);
-                G.th(gi(good)) = Kt(pix(good));
-                G.thRange = [smp.display_min_K smp.display_max_K];
-            end
-            obj.G = G;
-        end
-
         % ================================================================== plan drawing and picking
         function beginTakeoff(obj)
             obj.requirePlanning(); obj.setPick("takeoff");
@@ -820,6 +793,16 @@ classdef MissionWorld3D < handle
             drawnow limitrate;
         end
 
+        function safeRender(obj, final)
+            %SAFERENDER A drawing problem must never stop the simulated mission: report it and keep flying.
+            try
+                obj.render(final);
+            catch err
+                obj.LastTimings.render_error = string(err.message);
+                obj.status("Display warning (mission continues): " + string(err.message), true);
+            end
+        end
+
         function refreshEvents(obj)
             E = obj.Det.events(); n = numel(E);
             ev = repmat(struct('event_id', "", 'x_est_m', 0, 'y_est_m', 0, 'model_score', 0), n, 1);
@@ -931,6 +914,44 @@ classdef MissionWorld3D < handle
                 if obj.isOpen(), obj.status(string(err.message), true); end
             end
         end
+    end
+
+    methods (Hidden)                                % internal; public only so the regression test can call it
+        function projectFrame(obj, smp, kind)
+            %PROJECTFRAME Project one simulated camera frame onto the mosaic grid with the exact pinhole model.
+            fp = smp.footprint_enu_m;
+            if size(fp, 1) < 3 || any(~isfinite(fp), 'all'), return; end
+            G = obj.G;
+            ix = G.x >= min(fp(:, 1)) & G.x <= max(fp(:, 1)); iy = G.y >= min(fp(:, 2)) & G.y <= max(fp(:, 2));
+            if ~any(ix) || ~any(iy), return; end
+            Xs = G.X(iy, ix); Ys = G.Y(iy, ix); Zs = G.Z(iy, ix) - 0.06;
+            inside = inpolygon(Xs, Ys, fp(:, 1), fp(:, 2));
+            if ~any(inside(:)), return; end
+            q = find(inside); Xs = Xs(:); Ys = Ys(:); Zs = Zs(:);                 % columns, also for one-row grids
+            Pw = [Xs(q) Ys(q) Zs(q) ones(numel(q), 1)]';
+            Pc = smp.T_world_sensor \ Pw; uvw = smp.K * Pc(1:3, :); u = uvw(1, :) ./ uvw(3, :); v = uvw(2, :) ./ uvw(3, :);
+            if kind == "rgb", [H, W, ~] = size(smp.image_rgb_uint8); else, [H, W] = size(smp.temperature_K); end
+            col = round(u); row = round(v); ok = col >= 1 & col <= W & row >= 1 & row <= H & uvw(3, :) > 0;
+            d = hypot(u - W / 2, v - H / 2) / W;                                % prefer the most nadir view of each cell
+            lin = find(inside); [r0, c0] = ind2sub(size(inside), lin(ok(:)));
+            rows = find(iy); cols = find(ix); rows = rows(:); cols = cols(:);   % column vectors: a one-row or
+            gi = sub2ind(size(G.X), rows(r0(:)), cols(c0(:)));                   % one-column footprint is fine too
+            pix = sub2ind([H W], row(ok(:)).', col(ok(:)).'); dd = d(ok(:));
+            gi = gi(:); pix = pix(:); dd = dd(:);
+            if kind == "rgb"
+                better = dd < G.best(gi);
+                gi = gi(better); pix = pix(better); dd = dd(better);
+                I = double(smp.image_rgb_uint8) / 255;
+                for ch = 1:3, P = I(:, :, ch); Cc = G.rgb(:, :, ch); Cc(gi) = P(pix); G.rgb(:, :, ch) = Cc; end
+                G.best(gi) = dd; G.seen(gi) = true;
+            else
+                Kt = smp.temperature_K; good = smp.valid_pixel_mask(pix);
+                G.th(gi(good)) = Kt(pix(good));
+                G.thRange = [smp.display_min_K smp.display_max_K];
+            end
+            obj.G = G;
+        end
+
     end
 
     methods (Static, Access = private)
