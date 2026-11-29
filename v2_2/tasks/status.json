@@ -143,8 +143,12 @@
     },
     "V22-T17": {
       "owner": "Shabaz",
-      "state": "TODO",
-      "evidence": null
+      "state": "DONE",
+      "evidence": "v2_2/evidence/V22-T17.md",
+      "startedBy": "Shabaz",
+      "startedOn": "2026-11-29",
+      "completedBy": "Shabaz",
+      "completedOn": "2026-11-29"
     },
     "V22-T18": {
       "owner": "Shabaz",

@@ -43,6 +43,8 @@ classdef MissionWorld3D < handle
         Fence = gobjects(0)                     % V22-T19 perimeter fence and warning signs around the survey area
         ScenarioName = "VIRTUAL western-border plain (fictitious, SIMULATION)"
         KeepOuts = {}                           % V22-T15 keep-out (no-fly) polygons, ENU m
+        EventDetails = []                       % V22-T17 full public detector events (features, score components, validity)
+        InspectFig = []
         Sha = table()                           % V22-T16 candidate SHA polygons (from the displayed suspected anomalies)
         ShaH = gobjects(0)
         LastReport = strings(0, 1)              % V22-T16 files of the last survey report
@@ -290,6 +292,52 @@ classdef MissionWorld3D < handle
             obj.updateResultText(true);
         end
 
+        function inspectEvent(obj, k)
+            %INSPECTEVENT V22-T17 evidence window for suspected anomaly k (click a pin): RGB and thermal chips cut from
+            %   the live orthomosaic, VIRTUAL grid reference, score and its per-sensor components, sensor validity,
+            %   features, uncertainty and observations. Public detector output only; never truth.
+            if isempty(obj.EventDetails) || k < 1 || k > numel(obj.EventDetails), error('mgv22:NoEvent', 'No suspected anomaly %d.', k); end
+            e = obj.EventDetails(k); x = e.x_est_m; y = e.y_est_m;
+            if ~isempty(obj.InspectFig) && isvalid(obj.InspectFig), delete(obj.InspectFig); end
+            f = uifigure('Name', sprintf('MineGuard — suspected anomaly S%d evidence (SIMULATION)', k), 'Position', [160 140 860 520], ...
+                'Color', obj.Panel, 'Visible', obj.Figure.Visible);
+            theme(f, "dark"); obj.InspectFig = f;
+            g = uigridlayout(f, [3 3], 'RowHeight', {34, '1x', 40}, 'ColumnWidth', {250, 250, '1x'}, 'BackgroundColor', obj.Panel);
+            ttl = uilabel(g, 'Text', sprintf('SUSPECTED ANOMALY S%d  ·  score %.2f  ·  %s', k, e.model_score, string(e.detection_basis)), ...
+                'FontSize', 15, 'FontWeight', 'bold', 'FontColor', obj.Accent); ttl.Layout.Column = [1 3];
+            [rgbChip, thChip] = obj.chipsAt(x, y, 4);
+            a1 = uiaxes(g); image(a1, rgbChip); axis(a1, 'image', 'off'); title(a1, 'RGB mosaic 8 × 8 m (simulated)', 'Color', obj.Fg, 'FontSize', 10);
+            a2 = uiaxes(g); imagesc(a2, thChip, 'AlphaData', isfinite(thChip)); axis(a2, 'image', 'off'); colormap(a2, hot(256)); colorbar(a2, 'Color', 'w');
+            title(a2, 'Thermal mosaic, K (simulated)', 'Color', obj.Fg, 'FontSize', 10);
+            mapped = any(isfinite(thChip(:))) || any(rgbChip(:) > 0.16);
+            for ax2 = [a1 a2]
+                ax2.YDir = 'normal'; hold(ax2, 'on');
+                plot(ax2, size(rgbChip, 2) / 2 + 0.5, size(rgbChip, 1) / 2 + 0.5, '+', 'Color', 'c', 'MarkerSize', 16, 'LineWidth', 2);
+                if ~mapped
+                    text(ax2, size(rgbChip, 2) / 2 + 0.5, size(rgbChip, 1) * 0.2 + 0.5, {'outside the mapped', 'survey area: no chip'}, 'Color', 'w', ...
+                        'HorizontalAlignment', 'center', 'FontSize', 10, 'FontWeight', 'bold');
+                end
+            end
+            ll = mgv22.geo.enuToWgs84([x y 0], obj.VirtualOrigin); gr = mgv22.defence.gridRef(ll(1), ll(2));
+            sc = e.score_components; mv = e.modality_validity; ft = e.features;
+            val = strings(0, 1);
+            for m = string(fieldnames(mv))'
+                v = mv.(m); ok = "valid"; if isstruct(v) && isfield(v, 'valid') && ~v.valid, ok = "invalid"; end
+                val(end+1) = m + ": " + ok; %#ok<AGROW>
+            end
+            L = [sprintf("Position (VIRTUAL): E %.1f m, N %.1f m  ±%.2f m", x, y, e.uncertainty_m); "MGRS (VIRTUAL): " + gr.mgrs; ...
+                sprintf("Observations: %d frames, t %.1f–%.1f s", e.n_observations, e.first_t_s, e.last_t_s); ...
+                "Fusion: " + string(sc.score_mode) + sprintf("  (RGB support %.2f, thermal support %.2f)", sc.rgb_support, sc.thermal_support); ...
+                "Sensors: " + strjoin(val, ", "); ...
+                sprintf("Thermal deviation %.2f K (polarity %+d); RGB contrast z %s", ft.thermal_deviation_K, ft.thermal_polarity, num2str(ft.rgb_contrast_z, 3)); ...
+                sprintf("LiDAR: %.3f m above terrain, roughness %.3f m, %d returns, context %s", ft.lidar_height_above_terrain_m, ft.lidar_roughness_m, ft.lidar_returns, string(ft.lidar_context)); ...
+                "Detector label: " + string(e.label_text)];
+            t = uitextarea(g, 'Value', cellstr(L), 'Editable', 'off', 'FontName', 'Menlo', 'FontSize', 12, 'FontColor', obj.Fg, 'BackgroundColor', [0.05 0.06 0.08]);
+            t.Layout.Row = 2; t.Layout.Column = 3;
+            ft2 = uilabel(g, 'Text', char(mgv22.wording().suspected + "  ·  recommended for technical survey, not a confirmation"), 'FontColor', [1 0.6 0.5], 'FontWeight', 'bold');
+            ft2.Layout.Row = 3; ft2.Layout.Column = [1 3];
+        end
+
         function files = writeReport(obj, folder)
             %WRITEREPORT V22-T16 NTS-style survey report of the last mission: report.html (+ PDF and snapshot),
             %   anomalies.csv and sha.geojson with VIRTUAL coordinates at the fictitious origin. Public data only
@@ -329,6 +377,7 @@ classdef MissionWorld3D < handle
         function delete(obj)
             obj.Stop = true;
             if ~isempty(obj.BriefFig) && isvalid(obj.BriefFig), delete(obj.BriefFig); end
+            if ~isempty(obj.InspectFig) && isvalid(obj.InspectFig), delete(obj.InspectFig); end
             if obj.isOpen(), delete(obj.Figure); end
             obj.Priv = [];
         end
@@ -1061,6 +1110,7 @@ classdef MissionWorld3D < handle
                 ev(k).event_id = string(E(k).event_id); ev(k).x_est_m = E(k).x_est_m; ev(k).y_est_m = E(k).y_est_m; ev(k).model_score = E(k).model_score;
             end
             mgv21.scenario.assertPublic(ev, "events");
+            obj.EventDetails = E;
             same = numel(obj.Events) == n && (n == 0 || isequal([obj.Events.x_est_m], [ev.x_est_m]));
             obj.Events = ev;
             if same && ~isempty(obj.Marks), return; end
@@ -1085,11 +1135,26 @@ classdef MissionWorld3D < handle
                 col = [ones(size(sc)) 0.85 * (1 - sc) 0.15 * (1 - sc)];          % yellow (low score) -> red (high)
                 ax = obj.Axes3D;
                 obj.Marks = [plot3(ax, X(:), Y(:), Z(:), '-', 'Color', [1 0.4 0.3 0.8], 'LineWidth', 1.4, 'PickableParts', 'none'), ...
-                    scatter3(ax, x, y, top, 70, col, 'filled', 'MarkerEdgeColor', 'k', 'DisplayName', 'SUSPECTED anomaly (SIMULATION)', 'PickableParts', 'none'), ...
+                    scatter3(ax, x, y, top, 70, col, 'filled', 'MarkerEdgeColor', 'k', 'DisplayName', 'SUSPECTED anomaly (SIMULATION)', ...
+                        'PickableParts', 'visible', 'ButtonDownFcn', @(~, e) obj.guard(@() obj.inspectNear(e.IntersectionPoint))), ...
                     scatter3(ax, x, y, z + 0.15, 30, col, 'LineWidth', 1.5, 'PickableParts', 'none')];
             end
             obj.drawSha(idx);
             if obj.Phase == "DONE", obj.updateResultText(obj.Controls.evaluation.Value); end
+        end
+
+        function inspectNear(obj, p)
+            if isempty(obj.Events), return; end
+            [~, k] = min(hypot([obj.Events.x_est_m] - p(1), [obj.Events.y_est_m] - p(2)));
+            obj.inspectEvent(k);
+        end
+
+        function [rgb, th] = chipsAt(obj, x, y, half)
+            %CHIPSAT RGB and thermal chips (2*half metres square) cut from the live orthomosaic around (x, y).
+            G = obj.G; ix = find(abs(G.x - x) <= half); iy = find(abs(G.y - y) <= half);
+            if isempty(ix) || isempty(iy), rgb = 0.15 * ones(16, 16, 3); th = nan(16); return; end
+            rgb = G.rgb(iy, ix, :); m = ~G.seen(iy, ix); rgb(repmat(m, 1, 1, 3)) = 0.15;
+            th = G.th(iy, ix);
         end
 
         function drawSha(obj, idx)
