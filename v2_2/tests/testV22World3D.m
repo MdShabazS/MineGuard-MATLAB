@@ -231,3 +231,19 @@ root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 verifyError(tc, @() app.writeReport(fullfile(root, 'tmp_report_should_fail')), ?MException, 'reports are never written into the repository');
 app.newPlan(); verifyEqual(tc, string(app.Controls.report.Enable), "off"); verifyEmpty(tc, app.Sha);
 end
+
+function testEvidenceDrillDown(tc)
+% V22-T17: clicking a suspected-anomaly pin opens its evidence (public detector output, chips from the mosaic)
+app = openApp(tc); app.plan(); app.fly(MaxTicks=500, AutoChase=false);
+if isempty(app.Events), return; end
+app.Controls.minScore.Value = 0; app.Controls.inField.Value = false; cb = app.Controls.minScore.ValueChangedFcn; cb(app.Controls.minScore, []);
+heads = app.Marks(2); bd = heads.ButtonDownFcn; e1 = app.Events(1);
+bd(heads, struct('IntersectionPoint', [e1.x_est_m e1.y_est_m 0]));                 % a real click on the first pin
+verifyTrue(tc, isvalid(app.InspectFig), 'evidence window opens');
+txt = strjoin(string(get(findall(app.InspectFig, 'Type', 'uitextarea'), 'Value')), " ");
+verifySubstring(tc, txt, "MGRS (VIRTUAL)"); verifySubstring(tc, txt, "Fusion"); verifySubstring(tc, txt, "Thermal deviation");
+lab = strjoin(string(get(findall(app.InspectFig, 'Type', 'uilabel'), 'Text')), " ");
+verifySubstring(tc, lab, "SUSPECTED ANOMALY S1"); verifySubstring(tc, lab, "not a confirmation");
+verifyFalse(tc, contains(lower(txt + lab), "truth") || contains(lower(txt + lab), "matched"));
+verifyNumElements(tc, findall(app.InspectFig, 'Type', 'image'), 2, 'RGB and thermal chips');
+end
