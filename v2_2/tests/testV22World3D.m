@@ -92,6 +92,14 @@ app.setMapLayer("RGB mosaic");
 verifyEqual(tc, app.Camera, "Orbit", 'after landing the whole field is shown');
 r = app.results();
 mgv21.scenario.assertPublic(r.events, "events");
+verifyEqual(tc, app.Controls.minScore.Value, 0.9, 'clean view after landing: high-score pins');
+verifyTrue(tc, app.Controls.inField.Value, 'clean view after landing: area only');
+verifyEqual(tc, string(app.Cloud.Visible), "off", 'clean view after landing: LiDAR cloud hidden, mosaic visible');
+verifyLessThanOrEqual(tc, app.ShownMarks, r.suspected);
+verifySubstring(tc, string(app.ResultText.Text), sprintf('%d suspected anomalies', r.suspected), 'full count still shown');
+app.Controls.minScore.Value = 0; app.Controls.inField.Value = false;
+cb0 = app.Controls.minScore.ValueChangedFcn; cb0(app.Controls.minScore, []);
+verifyEqual(tc, app.ShownMarks, r.suspected, 'the operator can return to the full view');
 if r.suspected > 0
     verifyNotEmpty(tc, app.Marks);
     names = string(arrayfun(@(h) string(get(h, 'DisplayName')), app.Marks));
@@ -111,6 +119,7 @@ app.setEvaluation(false);
 verifyEmpty(tc, app.TruthMarks);
 app.newPlan();
 verifyEqual(tc, app.Phase, "PLAN");
+verifyEqual(tc, app.Controls.minScore.Value, 0); verifyFalse(tc, app.Controls.inField.Value); verifyTrue(tc, app.Controls.lidar.Value);
 verifyEmpty(tc, app.Marks);
 end
 
