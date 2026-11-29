@@ -8,7 +8,7 @@ MineGuard is now a MATLAB-only project. All work is done by three Claude Code se
 
 | # | Session | Operated by | Role |
 |---|---|---|---|
-| 1 | **Shabaz's Claude** (Mac, this repository's lead session) | Shabaz | **Project lead and decision maker.** Plans phases, defines and splits tasks, sets acceptance criteria, reviews all work, decides on merges and owns the documentation. |
+| 1 | **Shabaz's Claude** (Mac, this repository's lead session) | Shabaz | **Project lead and decision maker.** Plans phases, defines and splits tasks, sets acceptance criteria and priorities, and owns the documentation. From V2.2 each owner builds, self-reviews and merges their own task (§2.4); the lead does not review other owners' PRs. |
 | 2 | **Rahil's Claude** (Windows) | Rahil | Work assigned by Shabaz's Claude. Rahil's Windows laptop is currently the primary MATLAB execution and verification machine. |
 | 3 | **Danish's Claude** | Danish | Work assigned by Shabaz's Claude. |
 
@@ -22,9 +22,9 @@ MineGuard is now a MATLAB-only project. All work is done by three Claude Code se
 
 | Session | V2.2 tasks |
 |---|---|
-| Shabaz's Claude | V22-T1 plan and tracking; V22-T2 guide live dashboard; V22-T3 map source, licence and BITM location (moved from Danish); V22-T4 clean satellite preview module (moved from Rahil); V22-T5 virtual route over BITM (moved from Danish), all moved 2026-11-19; V22-T9 reel-style cut/fill map (added 2026-11-19); V22-T10 honest evaluation, V22-T11 draw-any-field survey, V22-T12 relief anomalies (added 2026-11-21 from the deep research); V22-T7 Mac verification (short tests only) |
+| Shabaz's Claude | V22-T1 plan and tracking; V22-T2 guide live dashboard; V22-T3 map source, licence and BITM location (moved from Danish); V22-T4 clean satellite preview module (moved from Rahil); V22-T5 virtual route over BITM (moved from Danish), all moved 2026-11-19; V22-T9 reel-style cut/fill map (added 2026-11-19); V22-T10 honest evaluation, V22-T11 draw-any-field survey, V22-T12 relief anomalies (added 2026-11-21 from the deep research); V22-T7 Mac verification (short tests only); V22-T13/T14 3D mission world; V22-T15 to T20 defence demo (added 2026-11-29); V22-T8 release record (moved from Danish on 2026-11-29) |
 | Rahil's Claude | Windows MATLAB verification support (V22-T6 moved to Shabaz on 2026-11-26) |
-| Danish's Claude | V22-T8 Windows acceptance and demo (includes the Windows run of all v2_2 tests) |
+| Danish's Claude | Windows run of the v2_2 tests for V22-T8 if available (V22-T8 itself moved to Shabaz on 2026-11-29) |
 
 **ChatGPT and Codex are no longer used** on this project. Earlier records (task evidence, audits, decision-log entries, frozen specifications) keep their original wording and authorship and are not rewritten.
 

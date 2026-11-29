@@ -1,5 +1,7 @@
 # Main-Branch Ruleset — Required Administrator Setup
 
+> **Historical (V1/V2).** The independent-review and "Rahil has reviewed it" requirements below applied to V1 and V2. From V2.2 the rule in [TEAM.md §2.4](TEAM.md) applies: the task owner builds, self-reviews and merges their own task once the required `task-gate` check passes and every dependency is DONE on `main`. Never bypass the required check.
+
 **Status:** PENDING configuration. GitHub API at audit time returned **no rulesets**. A green GitHub Actions run does NOT prevent users with write permissions from bypassing checks by pushing directly to main.
 
 ## Manual admin steps on GitHub

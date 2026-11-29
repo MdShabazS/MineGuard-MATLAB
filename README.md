@@ -4,7 +4,22 @@
 **Implementation:** MATLAB / Simulink research simulation (NOT a validated mine detector)  
 **Repository:** https://github.com/MdShabazS/MineGuard-MATLAB (public, `main`) | **Team:** Shabaz's Claude (lead), Rahil's Claude, Danish's Claude, see [docs/TEAM.md](docs/TEAM.md) | **Setup:** [docs/SETUP.md](docs/SETUP.md)
 
-**Status on `main`:** V1 22/22, V2 10/10 and V2.1 8/8 tasks DONE. The detector has not been shown to work: V1 sealed TEST TP 0, V2 VALIDATION 0 of 4, V2.1 flights 0 of 13 synthetic targets.
+**Status on `main`:** V1 22/22, V2 10/10 and V2.1 8/8 tasks DONE. **V2.2** ([v2_2/README.md](v2_2/README.md)) is in progress: satellite views of the BITM campus with a VIRTUAL route, a cut/fill map and relief-anomaly layer on a SIMULATED LiDAR survey, a draw-any-field survey, and the 3D Mission World (V22-T13/T14) are on `main`. The next step is the [defence demo plan](v2_2/docs/DEFENCE_DEMO_PLAN.md) (V22-T15 to T20, then the V22-T8 release record). The detector has not been shown to work: V1 sealed TEST TP 0, V2 VALIDATION 0 of 4, V2.1 flights 0 of 13 synthetic targets (0–24.7 % at 95 %, [V22-T10](v2_2/docs/V22_T10_EVALUATION_AND_WORDING.md)).
+
+## Run the demo (SIMULATION only)
+
+From the repository root in MATLAB R2026b with the UAV Toolbox:
+
+```matlab
+mineguard_setup;                 % adds matlab/, v2/, v2/enhancements, v2_1/ and v2_2/matlab to the path
+app = mgv22MissionWorld3D();     % 3D Mission World: plan the area, take off, live simulated sensors, suspected-anomaly map
+mgv21MissionControl              % V2.1 mission control; the BITM VIEWS section opens the satellite, cut/fill, field survey and 3D views
+```
+
+- Walk-through: [v2_2/docs/DEMO_3D_MISSION_WORLD.md](v2_2/docs/DEMO_3D_MISSION_WORLD.md). Pitch script for defence officials: [v2_2/docs/DEFENCE_DEMO_SCRIPT.md](v2_2/docs/DEFENCE_DEMO_SCRIPT.md).
+- Every mark is a **suspected anomaly** from simulated sensors over a VIRTUAL field. The route over BITM is virtual; no real drone flies.
+- **Detection capability is not shown.** In four simulated flights the frozen detector matched 0 of 13 synthetic targets and raised about 115 false alarms per hectare ([V22-T10](v2_2/docs/V22_T10_EVALUATION_AND_WORDING.md)). A map without marks does not mean the ground is free of hazards.
+- **Phase-1 objective 2 (metal-detector coil + thermal fusion) was dropped.** The V2 requirements exclude metal-detector hardware and buried-mine sensing ([v2/docs/V2_SYSTEM_REQUIREMENTS.md](v2/docs/V2_SYSTEM_REQUIREMENTS.md)); there is no metal-detector model in V2, V2.1 or V2.2. The simulated sensors are RGB, thermal and LiDAR only. GPR and magnetometer payloads are future work.
 
 The academic **problem statement and four objectives are preserved verbatim** from the Phase-1 review in [docs/PHASE1_BASELINE.md](docs/PHASE1_BASELINE.md). Only the implementation shifts from costly physical UAV hardware to reproducible simulation.
 
