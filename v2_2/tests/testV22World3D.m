@@ -161,3 +161,22 @@ for c = {[0 ymax + 1], [xmax + 1 0]}
     verifyWarningFree(tc, @() app.projectFrame(th, "thermal"));
 end
 end
+
+function testDefenceSceneryIsDisplayOnlyAndFollowsTheArea(tc)
+% V22-T19: western-border plain props (trees, scrub, GCS, vehicle) and a perimeter fence with warning signs; display only
+app = openApp(tc);
+nObj = height(app.World.objects);
+verifyGreaterThanOrEqual(tc, numel(app.Scene), 3, 'trees/scrub patch, GCS tent and label, vehicle');
+verifyGreaterThan(tc, numel(app.Fence), 3, 'fence posts, wire and warning signs');
+verifyEqual(tc, height(app.World.objects), nObj, 'the sensor world is unchanged (props are display only)');
+P = app.Corners; th = findobj(app.Scene, 'Type', 'patch');
+V = vertcat(th.Vertices); inArea = inpolygon(V(:, 1), V(:, 2), P(:, 1), P(:, 2));
+verifyEqual(tc, nnz(inArea(1:min(end, 1e5))), 0, 'no scenery inside the survey area');
+n0 = numel(app.Fence);
+app.startField(); for c = [-20 -15; 20 -15; 20 15; -20 15]', app.addCorner(c'); end; app.finishField();
+verifyGreaterThan(tc, numel(app.Fence), 2, 'the fence is redrawn around the new area');
+verifyNotEqual(tc, numel(app.Fence), n0);
+txt = string(get(findobj(app.Fence, 'Type', 'text'), 'String'));
+verifyTrue(tc, all(contains(txt, "SIMULATION")), 'warning sign label says SIMULATION');
+w = mgv22.wording(); verifyFalse(tc, any(arrayfun(@(f) contains(lower(strjoin(txt)), f), w.forbidden)));
+end
