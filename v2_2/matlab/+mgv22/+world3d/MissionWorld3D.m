@@ -15,7 +15,9 @@ classdef MissionWorld3D < handle
     %   Live: drone with spinning rotors and shadow, camera frustum and footprints, LiDAR scan and cloud, RGB/thermal/
     %   LiDAR tiles, telemetry, progress, and a LIVE ORTHOMOSAIC: every RGB (or thermal) frame is projected onto the
     %   field with the exact pinhole model (K, T_world_sensor), so the map builds under the drone.
-    %   Results: suspected anomalies as score-coloured pins (display filter keeps the full count); "Evaluation"
+    %   Results: suspected anomalies as score-coloured pins. After landing a CLEAN VIEW is applied automatically (min
+    %   score 0.9, area only, LiDAR cloud hidden); the result line keeps the full count and every control can be changed.
+    %   "Evaluation"
     %   reveals the synthetic targets and the T10 statistics. Truth is never drawn before that.
     %   Scriptable: setTakeoff, startField, addCorner, finishField, setGrid, alignToField, plan, fly(MaxTicks=n),
     %   setCamera, setMapLayer, setEvaluation, results, newPlan.
@@ -36,6 +38,7 @@ classdef MissionWorld3D < handle
         Camera (1,1) string = "Orbit"
         MapLayer (1,1) string = "RGB mosaic"
         DroneScale = 6                         % drawn 6x its size so it is visible over the field (stated on screen)
+        CleanMinScore = 0.9                    % clean view after landing: pins with score >= this, inside the area
     end
     properties (Access = private)
         Priv = []; Eng = []; Sys = []; Det = []
@@ -223,7 +226,7 @@ classdef MissionWorld3D < handle
         function newPlan(obj)
             %NEWPLAN Back to planning, keeping the area and the take-off.
             if obj.Phase == "FLYING", return; end
-            obj.setEvaluation(false); obj.resetFlightGraphics(); obj.clearMarks();
+            obj.setEvaluation(false); obj.applyCleanView(false); obj.resetFlightGraphics(); obj.clearMarks();
             obj.Priv = []; obj.Eng = []; obj.Sys = []; obj.Det = []; obj.Events = []; obj.Evaluation = [];
             obj.Phase = "PLAN"; obj.setFlyingControls(false); obj.Controls.evaluation.Enable = "off"; obj.Controls.fly.Enable = "on";
             obj.ResultText.Text = 'Results appear after the mission.'; obj.drawPlanMarks(); obj.previewRoute(true);
@@ -793,6 +796,17 @@ classdef MissionWorld3D < handle
             drawnow limitrate;
         end
 
+        function applyCleanView(obj, on)
+            %APPLYCLEANVIEW After landing: high-score pins (min score CleanMinScore) inside the survey area only, LiDAR
+            %   cloud hidden so the orthomosaic is visible. A DISPLAY setting only; every control can be changed back and
+            %   the result line always gives the full count. on = false restores the full view (New plan).
+            C = obj.Controls;
+            C.minScore.Value = ifelse(on, obj.CleanMinScore, 0);
+            C.inField.Value = on;
+            C.lidar.Value = ~on; obj.showCloud(~on);
+            obj.redrawMarks();
+        end
+
         function safeRender(obj, final)
             %SAFERENDER A drawing problem must never stop the simulated mission: report it and keep flying.
             try
@@ -877,11 +891,12 @@ classdef MissionWorld3D < handle
                 'VariableNames', ["x_east_m", "y_north_m", "surface_signature", "matched"]), 'tp_visible', tp, 'n_visible', nV, ...
                 'ci', [lo hi], 'fa', fa, 'n_targets', nT, 'fp_in_field', nnz(inF & ~isTP));
             obj.Controls.evaluation.Enable = 'on'; obj.Controls.again.Enable = 'on';
+            obj.applyCleanView(true);
             obj.updateSteps(); obj.updateResultText(false);
             obj.Hud.Text = sprintf(' MISSION %s  ·  area mapped %.0f %%  ·  %d suspected anomalies  ·  LiDAR %d pts  ·  mosaic %d frames', ...
                 string(obj.Eng.Phase), 100 * obj.CoverageFraction, numel(ev), obj.CloudPoints, obj.MosaicFrames);
-            obj.status(sprintf("Mission %s: %.0f %% of the area mapped, %d suspected anomalies. Tick Evaluation to compare with the hidden synthetic targets.", ...
-                string(obj.Eng.Phase), 100 * obj.CoverageFraction, numel(ev)));
+            obj.status(sprintf("Mission %s: %.0f %% mapped, %d suspected anomalies (clean view shows the %d strongest inside the area; drag Min score to 0 to see all). Tick Evaluation to compare.", ...
+                string(obj.Eng.Phase), 100 * obj.CoverageFraction, numel(ev), obj.ShownMarks));
         end
 
         function updateResultText(obj, withEval)
