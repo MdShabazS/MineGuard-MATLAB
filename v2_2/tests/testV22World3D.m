@@ -135,3 +135,20 @@ verifyTrue(tc, L.SiteViews.World3D.isOpen());
 delete(L);
 verifyEqual(tc, numel(findall(groot, 'Type', 'figure')), n0, 'closing the app closes the 3D world');
 end
+
+function testMosaicProjectionAtGridEdgesNeverFails(tc)
+% regression (Shabaz's demo run, 2026-11-29): a camera footprint overlapping a single row (or column) of the mosaic
+% grid near the end of the flight crashed projectFrame (sub2ind size mismatch) and froze the mission
+app = openApp(tc);
+x = app.Corners(:, 1); y = app.Corners(:, 2); xmax = max(x) + 3; ymax = max(y) + 3;     % mosaic bounding box edge
+R = [1 0 0; 0 -1 0; 0 0 -1];                                                         % camera looking straight down
+for c = {[0 ymax + 1], [xmax + 1 0]}
+    p = [c{1} 15]; T = [R p'; 0 0 0 1]; K = [228.5 0 160.5; 0 228.5 120.5; 0 0 1];
+    if c{1}(2) > ymax - 1, fp = [-20 ymax - 0.3; 20 ymax - 0.3; 20 ymax + 6; -20 ymax + 6]; else, fp = [xmax - 0.3 -20; xmax + 6 -20; xmax + 6 20; xmax - 0.3 20]; end
+    rgb = struct('footprint_enu_m', fp, 'T_world_sensor', T, 'K', K, 'image_rgb_uint8', uint8(128 * ones(240, 320, 3)));
+    th = struct('footprint_enu_m', fp, 'T_world_sensor', T, 'K', K / 2, 'temperature_K', 298 * ones(120, 160), ...
+        'valid_pixel_mask', true(120, 160), 'display_min_K', 297, 'display_max_K', 299);
+    verifyWarningFree(tc, @() app.projectFrame(rgb, "rgb"));
+    verifyWarningFree(tc, @() app.projectFrame(th, "thermal"));
+end
+end
