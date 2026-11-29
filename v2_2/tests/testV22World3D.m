@@ -247,3 +247,19 @@ verifySubstring(tc, lab, "SUSPECTED ANOMALY S1"); verifySubstring(tc, lab, "not 
 verifyFalse(tc, contains(lower(txt + lab), "truth") || contains(lower(txt + lab), "matched"));
 verifyNumElements(tc, findall(app.InspectFig, 'Type', 'image'), 2, 'RGB and thermal chips');
 end
+
+function testEvaluationAndImpactWindow(tc)
+% V22-T18: operating curve against synthetic truth, sensor honesty, impact framed as prioritisation, roadmap
+app = openApp(tc); app.plan(); app.fly(MaxTicks=500, AutoChase=false);
+app.setEvaluation(true);
+verifyTrue(tc, isvalid(app.EvalFig), 'ticking Evaluation opens the evaluation and impact window');
+tabs = string(get(findall(app.EvalFig, 'Type', 'uitab'), 'Title'));
+verifyEqual(tc, sort(tabs), sort(["Detection vs false alarms"; "Sensor capability"; "Impact vs manual clearance"; "Roadmap"]));
+txt = lower(strjoin(string(get(findall(app.EvalFig, 'Type', 'uitextarea'), 'Value')), " "));
+verifySubstring(tc, txt, "synthetic"); verifySubstring(tc, txt, "not validated"); verifySubstring(tc, txt, "prioritisation");
+verifySubstring(tc, txt, "deminer-days"); verifySubstring(tc, txt, "trl");
+tbl = findall(app.EvalFig, 'Type', 'uitable'); verifyNumElements(tc, tbl, 1);
+verifyTrue(tc, any(contains(string(tbl.Data(:, 4)), "Future payload")), 'GPR and magnetometer shown as future payloads');
+w = mgv22.wording(); bad = ["mine found", "mines found", "mine detected", "mine-free", "hazard-free"];
+verifyFalse(tc, any(arrayfun(@(x) contains(txt, x), bad)));
+end
