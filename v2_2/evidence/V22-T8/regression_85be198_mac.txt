@@ -1,0 +1,32 @@
+V22-T8 regression on Mac (Shabaz), 26.2.0.3433840 (R2026b) Update 1, commit 85be198
+V2 suites: NOT RUN on the Mac (overheating rule). Windows regression: NOT RUN (no Windows run available in this session).
+
+testV21Evaluation            passed  15 failed 0 incomplete 0
+testV21EvaluationView        passed   7 failed 0 incomplete 0
+testV21Placement             passed  15 failed 0 incomplete 0
+testV21RunController         passed   9 failed 0 incomplete 0
+testV21RuntimeSeam           passed  10 failed 0 incomplete 0
+testV21Scenario              passed  20 failed 0 incomplete 0
+testV21SetupUI               passed  12 failed 0 incomplete 0
+v2_1/tests TOTAL 88 PASSED 88 FAILED 0 INCOMPLETE 0 (185 s)
+testV22CutFill               passed  17 failed 0 incomplete 0
+testV22CutFillMath           passed  10 failed 0 incomplete 0
+testV22Defence               passed  13 failed 0 incomplete 0
+testV22DefenceReport         passed  12 failed 0 incomplete 0
+testV22EvaluationStats       passed  11 failed 0 incomplete 0
+testV22FieldPlan             passed   6 failed 0 incomplete 0
+testV22FieldRun              passed   7 failed 0 incomplete 0
+testV22FieldSurvey           passed   6 failed 0 incomplete 0
+testV22Geo                   passed  15 failed 0 incomplete 0
+testV22MissionOverlay        passed   9 failed 0 incomplete 0
+testV22Relief                passed  10 failed 0 incomplete 0
+testV22ReliefFeatures        passed   8 failed 0 incomplete 0
+testV22ReliefRecovery        passed   3 failed 0 incomplete 0
+testV22SatellitePreview      passed  15 failed 0 incomplete 0
+testV22SatelliteTab          passed   7 failed 0 incomplete 0
+testV22Wording               passed   1 failed 1 incomplete 0
+testV22World3D               passed  12 failed 0 incomplete 0
+v2_2/tests TOTAL 163 PASSED 162 FAILED 1 INCOMPLETE 0 (418 s)
+FAIL testV22Wording/testNoForbiddenWordInUserVisibleStrings
+
+ALL TOTAL 251 PASSED 250 FAILED 1 INCOMPLETE 0
