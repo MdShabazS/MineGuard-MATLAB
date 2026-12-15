@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammed Shabaz S · MineGuard Project Portfolio</title>
+<meta name="description" content="Project portfolio of Mohammed Shabaz S – MineGuard, an autonomous aerial landmine survey simulation built in MATLAB.">
+<meta property="og:title" content="Mohammed Shabaz S · MineGuard Project Portfolio">
+<meta property="og:description" content="Autonomous aerial landmine survey – a MATLAB simulation study. B.E. ECE, BITM Ballari.">
+<meta property="og:image" content="assets/img/mission-world-3d.jpg">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b12'/%3E%3Cpath d='M14 40 L32 14 L50 40 Z' fill='none' stroke='%23ffb020' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='46' r='5' fill='%232dd4bf'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b12; --bg2:#0a101a; --card:#0e1624; --card2:#111b2c; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --ink:#e8eef7; --muted:#8e9bb0; --dim:#5f6c80;
+  --amber:#ffb020; --teal:#2dd4bf; --blue:#5b9cff; --red:#ff5d6c; --violet:#a78bfa;
+  --r:16px; --max:1180px;
+  --hfont:"Space Grotesk",system-ui,sans-serif; --bfont:"Inter",system-ui,-apple-system,sans-serif; --mfont:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--bfont);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+::selection{background:var(--amber);color:#111}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(7,11,18,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--hfont);letter-spacing:.3px}
+.brand .mk{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--amber),#ff7a1a);display:grid;place-items:center;color:#111;font-size:14px}
+.links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+.links a{transition:color .2s}
+.links a:hover,.links a.on{color:var(--ink)}
+.gh-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;transition:.2s}
+.gh-btn:hover{border-color:var(--amber);color:var(--amber)}
+.menu{display:none;background:none;border:0;color:var(--ink);font-size:24px;cursor:pointer}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 25% 50%,rgba(7,11,18,.92) 20%,rgba(7,11,18,.35) 70%,rgba(7,11,18,.15));pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12.5px var(--mfont);letter-spacing:2px;text-transform:uppercase;color:var(--teal);padding:7px 14px;border:1px solid rgba(45,212,191,.3);border-radius:999px;background:rgba(45,212,191,.06)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1.name{font:700 clamp(44px,7.4vw,92px)/0.98 var(--hfont);letter-spacing:-2px;margin:22px 0 10px}
+h1.name span{background:linear-gradient(100deg,#fff 10%,var(--amber) 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{font:500 clamp(18px,2.2vw,24px) var(--hfont);color:#c8d3e3;margin:0 0 18px}
+.role b{color:var(--amber);font-weight:600}
+.lead{max-width:600px;color:var(--muted);font-size:17px;margin:0 0 30px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.p{background:var(--amber);color:#14100a;box-shadow:0 10px 30px -10px rgba(255,176,32,.6)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(255,176,32,.75)}
+.btn.g{border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.btn.g:hover{border-color:var(--teal);color:var(--teal)}
+.hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:56px;max-width:760px}
+.hstat{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(14,22,36,.6);backdrop-filter:blur(8px)}
+.hstat .v{font:700 30px var(--hfont);letter-spacing:-.5px}
+.hstat .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hud{position:absolute;right:24px;bottom:26px;z-index:2;font:500 11.5px var(--mfont);color:var(--dim);text-align:right;line-height:1.7}
+.hud b{color:var(--teal);font-weight:600}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;width:24px;height:38px;border:2px solid var(--line2);border-radius:14px}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--amber);animation:cue 1.8s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+
+/* ---------- sections ---------- */
+section{padding:110px 0;position:relative}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kicker{font:600 12.5px var(--mfont);letter-spacing:2.2px;text-transform:uppercase;color:var(--amber);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--amber)}
+h2{font:700 clamp(30px,4vw,46px)/1.1 var(--hfont);letter-spacing:-1px;margin:0 0 16px}
+.sub{color:var(--muted);max-width:680px;font-size:17px;margin:0 0 46px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--line2)}
+.card h3{font:600 19px var(--hfont);margin:0 0 8px}
+.card p{color:var(--muted);margin:0;font-size:15px}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:rgba(255,176,32,.1);color:var(--amber)}
+.ic.t{background:rgba(45,212,191,.1);color:var(--teal)} .ic.b{background:rgba(91,156,255,.12);color:var(--blue)} .ic.r{background:rgba(255,93,108,.1);color:var(--red)} .ic.v{background:rgba(167,139,250,.12);color:var(--violet)}
+.ic svg{width:22px;height:22px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* about */
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+.idcard{background:linear-gradient(160deg,#121d30,#0b121e);border:1px solid var(--line2);border-radius:20px;padding:30px;position:relative;overflow:hidden}
+.idcard::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,32,.22),transparent 70%)}
+.avatar{width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,var(--amber),#ff7a1a);display:grid;place-items:center;font:700 32px var(--hfont);color:#14100a;margin-bottom:18px;position:relative}
+.idcard h3{font:700 24px var(--hfont);margin:0}
+.idcard .r{color:var(--amber);font-weight:600;font-size:14.5px;margin:2px 0 18px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:9px 12px;font-size:14.5px}
+.kv dt{color:var(--dim)} .kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font:500 12.5px var(--mfont);padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c9d4e3}
+.about p.big{font-size:19px;color:#cdd7e5;margin:0 0 18px}
+.about p{color:var(--muted)}
+
+/* role list */
+.owned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.own{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:.25s}
+.own:hover{border-color:rgba(255,176,32,.45);transform:translateX(4px)}
+.own .pt{flex:none;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px rgba(255,176,32,.6);margin-top:8px}
+.own b{display:block;font:600 15.5px var(--hfont)}
+.own span{color:var(--muted);font-size:14px}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative;margin-top:10px}
+.node{position:relative;text-align:center;padding:0 6px;cursor:default}
+.node .dot{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);position:relative;z-index:2;transition:.25s}
+.node .dot svg{width:26px;height:26px}
+.node:hover .dot,.node.act .dot{border-color:var(--amber);box-shadow:0 0 0 6px rgba(255,176,32,.08),0 0 30px -6px rgba(255,176,32,.6);color:var(--amber)}
+.node b{font:600 14.5px var(--hfont);display:block}
+.node small{color:var(--dim);font:500 11px var(--mfont)}
+.pipe::before{content:"";position:absolute;left:7%;right:7%;top:32px;height:2px;background:linear-gradient(90deg,var(--line2),var(--amber),var(--line2));opacity:.6}
+.pipe .pulse{position:absolute;top:28px;width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px var(--amber);z-index:1;animation:flow 6s linear infinite}
+@keyframes flow{from{left:7%}to{left:93%}}
+.detail{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;min-height:140px}
+.panel h4{margin:0 0 6px;font:600 18px var(--hfont);color:var(--amber)}
+.panel p{margin:0;color:var(--muted)}
+code,.mono{font-family:var(--mfont)}
+
+
+/* gallery */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:-16px 0 28px}
+.fbtn{font:600 13px var(--bfont);color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:8px 16px;cursor:pointer;transition:.2s}
+.fbtn:hover{color:var(--ink)} .fbtn.on{background:var(--amber);border-color:var(--amber);color:#14100a}
+.gal{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:230px;grid-auto-flow:dense;gap:16px}
+.shot{grid-column:span 4;margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;cursor:zoom-in;transition:transform .35s,border-color .3s,opacity .3s}
+.shot.wide{grid-column:span 8;grid-row:span 2} .shot.pano{grid-column:span 8}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform .7s,filter .4s;filter:saturate(.95)}
+.shot:hover{border-color:rgba(255,176,32,.5)}
+.shot:hover img{transform:scale(1.05);filter:saturate(1.1)}
+.shot figcaption{position:absolute;inset:auto 0 0 0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));font-size:14px}
+.shot figcaption b{display:block;font:600 15px var(--hfont)}
+.shot figcaption span{color:#aab6c8;font-size:12.5px}
+.shot .badge{position:absolute;top:12px;left:12px;font:600 11px var(--mfont);background:rgba(7,11,18,.8);border:1px solid var(--line2);border-radius:7px;padding:3px 8px;color:var(--amber)}
+.shot.hide{display:none}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(3,6,10,.94);display:none;align-items:center;justify-content:center;flex-direction:column;padding:30px}
+.lb.open{display:flex;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.lb img{max-width:min(1300px,94vw);max-height:80vh;border-radius:12px;border:1px solid var(--line2)}
+.lb p{color:#c9d4e3;margin:16px 0 0;text-align:center;max-width:800px}
+.lb button{position:absolute;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:#fff;width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer}
+.lb .x{top:22px;right:22px} .lb .pv{left:22px;top:50%} .lb .nx{right:22px;top:50%}
+
+.note{font-size:12.5px;color:var(--dim);margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.kpi .v{font:700 34px var(--hfont);letter-spacing:-.5px}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v.a{color:var(--amber)} .kpi .v.t{color:var(--teal)} .kpi .v.b{color:var(--blue)} .kpi .v.r{color:var(--red)}
+
+.verdict{display:flex;gap:16px;padding:22px 24px;border-radius:var(--r);border:1px solid var(--line);background:var(--card)}
+.verdict .s{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700}
+.verdict.ok .s{background:rgba(45,212,191,.12);color:var(--teal)}
+.verdict.no .s{background:rgba(255,93,108,.12);color:var(--red)}
+.verdict h4{margin:0 0 4px;font:600 16.5px var(--hfont)}
+.verdict p{margin:0;color:var(--muted);font-size:14.5px}
+.quote{margin-top:30px;padding:28px 32px;border-left:3px solid var(--amber);background:linear-gradient(90deg,rgba(255,176,32,.07),transparent);border-radius:0 14px 14px 0;font:500 21px/1.5 var(--hfont);color:#dfe7f2}
+
+/* stack */
+.stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.st{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:.25s}
+.st:hover{border-color:rgba(45,212,191,.45);transform:translateY(-3px)}
+.st b{font:600 15px var(--hfont);display:block}
+.st span{font-size:13px;color:var(--muted)}
+
+/* footer */
+footer{padding:80px 0 40px;text-align:center;border-top:1px solid var(--line);background:radial-gradient(ellipse 60% 80% at 50% 0,rgba(255,176,32,.08),transparent 70%)}
+footer h2{margin-bottom:10px}
+footer p{color:var(--muted);margin:0 auto 28px;max-width:560px}
+footer .small{font-size:13px;color:var(--dim);margin-top:50px}
+
+/* responsive */
+@media (max-width:980px){
+  .links{display:none} .menu{display:block}
+  .links.open{display:flex;position:absolute;top:66px;left:0;right:0;flex-direction:column;gap:0;background:rgba(7,11,18,.97);border-bottom:1px solid var(--line);padding:10px 24px}
+  .links.open a{padding:12px 0;border-bottom:1px solid var(--line)}
+  .g3,.g4,.stack,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about,.detail,.g2{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px} .pipe::before,.pipe .pulse{display:none}
+  .gal{grid-auto-rows:200px} .shot,.shot.wide{grid-column:span 6} .shot.wide{grid-row:span 1} .shot.pano{grid-column:span 12}
+  .hstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hud{display:none}
+}
+@media (max-width:620px){
+  #field{opacity:.4}
+  section{padding:80px 0}
+  .g3,.g4,.stack,.kpis,.owned{grid-template-columns:1fr}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shot,.shot.wide,.shot.pano{grid-column:span 12}
+  .gh-btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mk">MS</span>Mohammed Shabaz S</a>
+    <div class="links" id="links">
+      <a href="#about">About</a><a href="#role">My Role</a><a href="#system">System</a><a href="#gallery">Gallery</a><a href="#highlights">Highlights</a><a href="#stack">Stack</a>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="gh-btn" href="https://github.com/MdShabazS/MineGuard-MATLAB" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+        <span>Repository</span></a>
+      <button class="menu" id="menu" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow"><i></i>Major Project · B.E. ECE · BITM Ballari</div>
+    <h1 class="name"><span>Mohammed<br>Shabaz S</span></h1>
+    <p class="role">Electronics &amp; Communication Engineer · <b>MineGuard</b> — Autonomous Aerial Landmine Survey</p>
+    <p class="lead">I designed and built a MATLAB simulation where a virtual drone plans its own survey route, flies it, reads thermal, EM, RGB and LiDAR sensors, fuses them, and maps <em>suspected anomalies</em> — so no person has to walk into a minefield.</p>
+    <div class="cta">
+      <a class="btn p" href="#system">Explore the project →</a>
+      <a class="btn g" href="https://github.com/MdShabazS/MineGuard-MATLAB" target="_blank" rel="noopener">View source on GitHub</a>
+    </div>
+    <div class="hstats">
+      <div class="hstat"><div class="v" data-count="720">0</div><div class="l">commits on main</div></div>
+      <div class="hstat"><div class="v" data-count="60">0</div><div class="l">planned tasks, 4 phases</div></div>
+      <div class="hstat"><div class="v" data-count="31" data-suf="k+">0</div><div class="l">lines of MATLAB</div></div>
+      <div class="hstat"><div class="v" data-count="705">0</div><div class="l">automated tests passing</div></div>
+    </div>
+  </div>
+  <div class="hud">SIMULATION · SERPENTINE SURVEY<br>ALT <b id="hAlt">20.0</b> m · COVER <b id="hCov">0</b> %<br>SUSPECTED <b id="hSus">0</b></div>
+  <a class="scroll-cue" href="#about" aria-label="Scroll down"></a>
+</header>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="wrap about">
+    <div class="reveal">
+      <div class="kicker">About me</div>
+      <h2>Engineer who likes building things that keep people safe.</h2>
+      <p class="big">I'm a final-year Electronics &amp; Communication Engineering student at Ballari Institute of Technology &amp; Management.</p>
+      <p>For my major project I worked with a 6-member team to build <b>MineGuard</b> — a complete simulation of an autonomous drone that surveys a suspected minefield. I planned every phase, split the work into tasks, set the acceptance rules, and personally built the final V2.2 release: the BITM satellite view, the 3-D Mission World and the defence demo.</p>
+      <p>I care about doing engineering the right way: clear requirements, automated tests, version control, and results that anyone can reproduce.</p>
+    </div>
+    <div class="idcard reveal">
+      <div class="avatar">MS</div>
+      <h3>Mohammed Shabaz S</h3>
+      <div class="r">MineGuard · Major Project</div>
+      <dl class="kv">
+        <dt>Degree</dt><dd>B.E. Electronics &amp; Communication</dd>
+        <dt>College</dt><dd>BITM, Ballari (VTU)</dd>
+        <dt>Semester</dt><dd>7th · 2026</dd>
+        <dt>Guide</dt><dd>Dr. Naseeruddin</dd>
+        <dt>GitHub</dt><dd><a href="https://github.com/MdShabazS" target="_blank" rel="noopener" style="color:var(--teal)">@MdShabazS</a></dd>
+      </dl>
+      <div class="chips">
+        <span class="chip">MATLAB</span><span class="chip">UAV Toolbox</span><span class="chip">Sensor Fusion</span><span class="chip">Reinforcement Learning</span><span class="chip">Signal Processing</span><span class="chip">Unit Testing</span><span class="chip">Git &amp; CI</span><span class="chip">Technical Writing</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="alt" id="problem">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">The problem</div>
+    <h2>Clearing landmines is slow and dangerous.</h2>
+    <p class="sub">Most demining is still done by people sweeping the ground with hand-held metal detectors. MineGuard explores how a drone could survey the area first, from a safe distance.</p></div>
+    <div class="grid g4">
+      <div class="card reveal"><div class="ic r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><h3>Risk to life</h3><p>Deminers must stand inside the hazardous area while they search.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Slow &amp; costly</h3><p>Manual sweeping covers a small area per day and needs trained teams.</p></div>
+      <div class="card reveal"><div class="ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Many false alarms</h3><p>Metal scrap, stones and roots look like mines to a single sensor.</p></div>
+      <div class="card reveal"><div class="ic t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Our approach</h3><p>An autonomous drone survey with multi-sensor fusion, tested safely in simulation first.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MY ROLE ================= -->
+<section id="role">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">My role</div>
+    <h2>What I contributed.</h2>
+    <p class="sub">I planned the phases, wrote the task specifications and acceptance criteria, and built all 20 tasks of the final V2.2 phase — from the satellite map to the release.</p></div>
+    <div class="grid g3" style="margin-bottom:34px">
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Planning &amp; tasks</h3><p>Split the work into 60 tasks across 4 phases, each with a written spec, dependencies and a test gate.</p></div>
+      <div class="card reveal"><div class="ic t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><h3>Build</h3><p>Wrote the V2.2 MATLAB apps: satellite view, cut/fill map, field survey, 3-D Mission World and defence screens.</p></div>
+      <div class="card reveal"><div class="ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg></div><h3>Quality</h3><p>Ran the Mac verification and release regression: 163/163 V2.2 tests and 88/88 V2.1 tests passing.</p></div>
+    </div>
+    <div class="owned">
+      <div class="own reveal"><span class="pt"></span><div><b>BITM satellite view</b><span>Map source &amp; licence, preview module, virtual route over campus, offline fallback.</span></div></div>
+      <div class="own reveal"><span class="pt"></span><div><b>Cut/fill &amp; relief map</b><span>LiDAR-style elevation map to show craters, trenches and disturbed ground.</span></div></div>
+      <div class="own reveal"><span class="pt"></span><div><b>Draw-any-field survey</b><span>Draw a field on the map; the drone plans and flies a survey over it.</span></div></div>
+      <div class="own reveal"><span class="pt"></span><div><b>3-D Mission World</b><span>Quadcopter with rotors, camera footprint, live RGB / thermal / LiDAR tiles and HUD.</span></div></div>
+      <div class="own reveal"><span class="pt"></span><div><b>Defence demo</b><span>Mission brief, suspected-area polygons, survey report, evidence drill-down, evaluation screens.</span></div></div>
+      <div class="own reveal"><span class="pt"></span><div><b>Dashboard, evaluation &amp; release</b><span>Guide live dashboard, evaluation, Mac verification, repo hygiene and release record.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SYSTEM ================= -->
+<section class="alt" id="system">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">How it works</div>
+    <h2>From mission input to a map of suspected spots.</h2>
+    <p class="sub">Hover or tap any block to see what it does. Data flows from left to right.</p></div>
+    <div class="pipe reveal" id="pipe">
+      <span class="pulse"></span>
+      <div class="node act" data-i="0"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><b>Mission Input</b><small>config + seed</small></div>
+      <div class="node" data-i="1"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 20 6-10 4 6 3-4 5 8z"/></svg></div><b>Virtual Field</b><small>mines + clutter</small></div>
+      <div class="node" data-i="2"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v4H4zM4 8v4h16v4H4v4h16"/></svg></div><b>Path Planner</b><small>serpentine route</small></div>
+      <div class="node" data-i="3"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7 7l3 3m4 0 3-3M7 17l3-3m4 0 3 3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg></div><b>Virtual UAV</b><small>autonomous flight</small></div>
+      <div class="node" data-i="4"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0"/></svg></div><b>Sensors</b><small>thermal · EM · RGB · LiDAR</small></div>
+      <div class="node" data-i="5"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h6l4 6-4 6H4M14 12h6"/></svg></div><b>Fusion</b><small>weighted score</small></div>
+      <div class="node" data-i="6"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><b>Map &amp; Report</b><small>suspected anomalies</small></div>
+    </div>
+    <div class="detail" style="grid-template-columns:1fr">
+      <div class="panel reveal" id="pdetail"><h4>Mission Input</h4><p>The operator sets the survey area, flight height, speed and a random seed. The same seed always gives the same result, so every run can be repeated exactly.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GALLERY ================= -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">Gallery</div>
+    <h2>Screens from the simulation.</h2>
+    <p class="sub">Real screenshots from the MATLAB apps. Click any image to enlarge it.</p></div>
+    <div class="filters reveal" id="filters">
+      <button class="fbtn on" data-f="all">All</button><button class="fbtn" data-f="v22">V2.2</button><button class="fbtn" data-f="v21">V2.1</button><button class="fbtn" data-f="v2">V2</button>
+    </div>
+    <div class="gal" id="gal">
+      <figure class="shot wide reveal" data-f="v22"><span class="badge">V2.2</span><img loading="lazy" src="assets/img/mission-world-3d.jpg" alt="3-D Mission World during a survey"><figcaption><b>3-D Mission World</b><span>Drone surveying the field with live RGB, thermal and LiDAR tiles.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v22"><span class="badge">V2.2</span><img loading="lazy" src="assets/img/bitm-satellite.jpg" alt="Virtual survey route over the BITM satellite view"><figcaption><b>BITM satellite view</b><span>Virtual survey boundary and route over our campus.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v22"><span class="badge">V2.2</span><img loading="lazy" src="assets/img/cutfill-map.jpg" alt="Cut/fill elevation map"><figcaption><b>Cut / fill map</b><span>Simulated terrain relief to spot craters and disturbed ground.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/v2-quadcopter.jpg" alt="Simulated quadcopter in survey state"><figcaption><b>Quadcopter in SURVEY</b><span>Chase-camera view of the UAV Toolbox flight.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/v2-mission-control.jpg" alt="V2 mission control application"><figcaption><b>Mission control</b><span>Live 3-D scene, sensor tiles, telemetry and events.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/live-sensor-tiles.jpg" alt="Live sensor tiles"><figcaption><b>Live sensor tiles</b><span>RGB, thermal and LiDAR views updating during the flight.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/event-inspector.jpg" alt="Event inspector"><figcaption><b>Event inspector</b><span>RGB and thermal evidence behind one suspected anomaly.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v21"><span class="badge">V2.1</span><img loading="lazy" src="assets/img/v21-setup.jpg" alt="V2.1 scenario set-up"><figcaption><b>Scenario set-up</b><span>Draw the survey area and place hidden targets.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v21"><span class="badge">V2.1</span><img loading="lazy" src="assets/img/v21-evaluation.jpg" alt="V2.1 post-run evaluation"><figcaption><b>Post-run evaluation</b><span>Hidden targets revealed against the suspected anomalies.</span></figcaption></figure>
+      <figure class="shot reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/anomaly-map.jpg" alt="Evidence-aware anomaly map"><figcaption><b>Anomaly map</b><span>Evidence-aware map of suspected spots (demo fixture).</span></figcaption></figure>
+      <figure class="shot pano reveal" data-f="v2"><span class="badge">V2</span><img loading="lazy" src="assets/img/camera-footprint.jpg" alt="Camera footprint check"><figcaption><b>Camera footprint check</b><span>Ground footprint and sample-distance geometry verified against the formula.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HIGHLIGHTS ================= -->
+<section class="alt" id="highlights">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">Highlights</div>
+    <h2>What the project achieved.</h2>
+    <p class="sub">Key outcomes of the MineGuard simulation, taken from the project's own test records.</p></div>
+    <div class="kpis reveal">
+      <div class="kpi"><div class="v t">100%</div><div class="l">survey area covered by the planned route</div></div>
+      <div class="kpi"><div class="v a">4</div><div class="l">sensors fused: thermal, EM, RGB &amp; LiDAR</div></div>
+      <div class="kpi"><div class="v b">705</div><div class="l">automated tests passing</div></div>
+      <div class="kpi"><div class="v" style="color:var(--violet)">30</div><div class="l">synthetic scenario families</div></div>
+    </div>
+    <div class="grid g3">
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>Fully autonomous survey</h4><p>Plans its route, takes off, covers the whole area and lands with no manual control.</p></div></div>
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>Multi-sensor fusion</h4><p>Thermal, EM, RGB and LiDAR readings combined into one score for every location.</p></div></div>
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>3-D Mission World</h4><p>Realistic quadcopter view with live sensor tiles, HUD and a map built under the drone.</p></div></div>
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>BITM satellite view</h4><p>Virtual surveys planned over our own campus on real satellite imagery.</p></div></div>
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>Repeatable &amp; tested</h4><p>Every run can be reproduced exactly from a seed, backed by 705 passing tests.</p></div></div>
+      <div class="verdict ok reveal"><span class="s">✓</span><div><h4>Safe by design</h4><p>The operator stays outside the hazard zone while the drone does the survey.</p></div></div>
+    </div>
+    <div class="quote reveal">“Next step: take MineGuard from simulation to a real drone, adding ground-penetrating radar and real field data.”</div>
+  </div>
+</section>
+
+<!-- ================= STACK ================= -->
+<section id="stack">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">Tools &amp; technologies</div>
+    <h2>What I built it with.</h2></div>
+    <div class="stack">
+      <div class="st reveal"><b>MATLAB R2026b</b><span>Core language, apps (uifigure)</span></div>
+      <div class="st reveal"><b>UAV Toolbox</b><span>uavScenario, uavPlatform, LiDAR sensor</span></div>
+      <div class="st reveal"><b>Navigation Toolbox</b><span>Frames, ENU ↔ NED, geodetic</span></div>
+      <div class="st reveal"><b>RL Toolbox</b><span>Learning-based path planning</span></div>
+      <div class="st reveal"><b>Mapping</b><span>geoaxes, satellite basemap, enu2lla</span></div>
+      <div class="st reveal"><b>matlab.unittest</b><span>705 tests, Code Analyzer clean</span></div>
+      <div class="st reveal"><b>Git &amp; GitHub Actions</b><span>Branches, PRs, required test gate</span></div>
+      <div class="st reveal"><b>Node.js scripts</b><span>Task gate &amp; live guide dashboard</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <h2>Let's connect.</h2>
+    <p>The full source, documentation and test evidence for MineGuard are open on GitHub.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn p" href="https://github.com/MdShabazS" target="_blank" rel="noopener">GitHub profile</a>
+      <a class="btn g" href="https://github.com/MdShabazS/MineGuard-MATLAB" target="_blank" rel="noopener">MineGuard repository</a>
+    </div>
+    <div class="small">© 2026 Mohammed Shabaz S · B.E. ECE, BITM Ballari · Built as a MATLAB simulation study.</div>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true"><button class="x" aria-label="Close">✕</button><button class="pv" aria-label="Previous">‹</button><button class="nx" aria-label="Next">›</button><img alt=""><p></p></div>
+
+<script>
+/* ---------- nav ---------- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>30),{passive:true});
+document.getElementById('menu').onclick=()=>document.getElementById('links').classList.toggle('open');
+document.querySelectorAll('#links a').forEach(a=>a.onclick=()=>document.getElementById('links').classList.remove('open'));
+const secs=[...document.querySelectorAll('section[id]')];
+addEventListener('scroll',()=>{let cur='';secs.forEach(s=>{if(scrollY+120>=s.offsetTop)cur=s.id});document.querySelectorAll('#links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+/* ---------- reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+
+/* ---------- counters ---------- */
+function count(el){const t=+el.dataset.count,suf=el.dataset.suf||'',t0=performance.now();(function f(n){const p=Math.min((n-t0)/1400,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(t*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+setTimeout(()=>document.querySelectorAll('[data-count]').forEach(count),400);
+
+/* ---------- hero canvas: simulated serpentine survey ---------- */
+(function(){
+  const cv=document.getElementById('field'),ctx=cv.getContext('2d');
+  let W,H,dpr,area,path,targets,t=0,found=0;
+  const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7307);
+  function build(){
+    dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const aw=Math.min(W*.36,560),ah=Math.min(H*.6,460);
+    area={x:W>900?W*.57:W*.08,y:H*.2,w:W>900?aw:W*.84,h:ah};
+    hills=[];for(let i=0;i<5;i++)hills.push({x:area.x+rnd()*area.w,y:area.y+rnd()*area.h,r:40+rnd()*90,k:.6+rnd()*.5});
+    clutter=[];for(let i=0;i<70;i++)clutter.push([area.x+rnd()*area.w,area.y+rnd()*area.h,.6+rnd()*1.6]);
+    const lines=9,dx=area.w/(lines-1);path=[];
+    for(let i=0;i<lines;i++){const x=area.x+i*dx;if(i%2==0){path.push([x,area.y],[x,area.y+area.h])}else{path.push([x,area.y+area.h],[x,area.y])}}
+    targets=[];for(let i=0;i<9;i++)targets.push({x:area.x+rnd()*area.w,y:area.y+rnd()*area.h,hit:0,sus:rnd()>.35});
+    seg=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1]));total=seg.reduce((a,b)=>a+b,0);t=0;found=0;
+  }
+  let seg,total,hills=[],clutter=[];
+  function pos(d){for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=d/seg[i],a=path[i],b=path[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,i]}d-=seg[i]}const l=path[path.length-1];return[l[0],l[1],seg.length-1]}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle='rgba(255,255,255,.035)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // area
+    ctx.strokeStyle='rgba(45,212,191,.55)';ctx.setLineDash([6,6]);ctx.strokeRect(area.x,area.y,area.w,area.h);ctx.setLineDash([]);
+    ctx.fillStyle='rgba(45,212,191,.03)';ctx.fillRect(area.x,area.y,area.w,area.h);
+    ctx.save();ctx.beginPath();ctx.rect(area.x,area.y,area.w,area.h);ctx.clip();
+    hills.forEach(h=>{for(let j=1;j<=6;j++){ctx.strokeStyle=`rgba(91,156,255,${.05+j*.012})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(h.x,h.y,h.r*j/6,h.r*j/6*h.k,.4,0,7);ctx.stroke()}});
+    ctx.fillStyle='rgba(200,210,225,.28)';clutter.forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.fill()});
+    ctx.restore();
+    ctx.font='600 11px JetBrains Mono,monospace';ctx.fillStyle='rgba(45,212,191,.8)';ctx.fillText('SURVEY AREA · SIMULATED',area.x,area.y-10);
+    // planned path (faint)
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1.5;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+    // flown path
+    const d=t%(total+300),[x,y,si]=pos(Math.min(d,total));
+    ctx.strokeStyle='#ffb020';ctx.lineWidth=2.2;ctx.shadowColor='#ffb020';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(path[0][0],path[0][1]);for(let i=1;i<=si;i++)ctx.lineTo(path[i][0],path[i][1]);ctx.lineTo(x,y);ctx.stroke();ctx.shadowBlur=0;
+    // footprint
+    const fp=area.w/16;ctx.fillStyle='rgba(255,176,32,.08)';ctx.strokeStyle='rgba(255,176,32,.5)';ctx.lineWidth=1;ctx.fillRect(x-fp,y-fp,fp*2,fp*2);ctx.strokeRect(x-fp,y-fp,fp*2,fp*2);
+    // targets
+    let cov=Math.min(d/total,1);found=0;
+    targets.forEach(g=>{if(!g.hit&&Math.abs(g.x-x)<fp&&Math.abs(g.y-y)<fp&&d<=total)g.hit=performance.now();
+      if(g.hit&&g.sus){found++;const age=(performance.now()-g.hit)/1000,r=6+(age%1.6)*14;
+        ctx.strokeStyle=`rgba(255,93,108,${Math.max(0,.8-(age%1.6)/2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(g.x,g.y,r,0,7);ctx.stroke();
+        ctx.fillStyle='#ff5d6c';ctx.beginPath();ctx.arc(g.x,g.y,4,0,7);ctx.fill()}});
+    // drone
+    ctx.save();ctx.translate(x,y);ctx.strokeStyle='#fff';ctx.lineWidth=2;
+    [[-9,-9],[9,-9],[-9,9],[9,9]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a,b);ctx.stroke();ctx.beginPath();ctx.arc(a,b,5,0,7);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.stroke();ctx.strokeStyle='#fff'});
+    ctx.fillStyle='#2dd4bf';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();ctx.restore();
+    document.getElementById('hCov').textContent=Math.round(cov*100);document.getElementById('hSus').textContent=found;
+    document.getElementById('hAlt').textContent=(20+Math.sin(t/90)*.3).toFixed(1);
+    if(d>=total+299){targets.forEach(g=>g.hit=0)}
+  }
+  function loop(){t+=1.6;draw();requestAnimationFrame(loop)}
+  build();addEventListener('resize',build);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){t=total*.6;draw()}else loop();
+})();
+
+/* ---------- pipeline details ---------- */
+const info=[
+ ['Mission Input','The operator sets the survey area, flight height, speed and a random seed. The same seed always gives the same result, so every run can be repeated exactly.'],
+ ['Virtual Field','MATLAB generates terrain with hidden targets and realistic clutter such as stones and metal scrap. 30 scenario families are split into train, validation and a sealed test set.'],
+ ['Path Planner','A serpentine (lawn-mower) route covers the whole area, with line spacing from the camera footprint., so no part of the field is missed.'],
+ ['Virtual UAV','A quadcopter in UAV Toolbox flies the route autonomously through a state machine: PREPARE → TAKEOFF → CLIMB → TRANSIT → SURVEY → RETURN → LANDING.'],
+ ['Sensors','At each position the drone reads simulated thermal, EM, RGB and LiDAR data. Readings outside a model\'s valid range are marked invalid instead of being guessed.'],
+ ['Fusion','Each sensor score is normalised and combined. Five rules were compared — thermal-only, EM-only, OR, AND and weighted (the primary rule).'],
+ ['Map & Report','High-score spots are geo-tagged and shown as suspected anomalies on the map, with evidence, an exportable report, and a separate evaluator to score the run.']
+];
+const pd=document.getElementById('pdetail');
+document.querySelectorAll('.node').forEach(n=>{const f=()=>{document.querySelectorAll('.node').forEach(m=>m.classList.remove('act'));n.classList.add('act');const [h,p]=info[n.dataset.i];pd.innerHTML=`<h4>${h}</h4><p>${p}</p>`};n.addEventListener('mouseenter',f);n.addEventListener('click',f)});
+
+/* ---------- gallery filter + lightbox ---------- */
+const shots=[...document.querySelectorAll('.shot')];
+document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');shots.forEach(s=>s.classList.toggle('hide',b.dataset.f!=='all'&&s.dataset.f!==b.dataset.f))});
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img'),lbp=lb.querySelector('p');let li=0;
+const vis=()=>shots.filter(s=>!s.classList.contains('hide'));
+function show(i){const v=vis();li=(i+v.length)%v.length;const s=v[li];lbi.src=s.querySelector('img').src;lbi.alt=s.querySelector('img').alt;lbp.innerHTML='<b>'+s.querySelector('b').textContent+'</b> — '+s.querySelector('figcaption span').textContent;lb.classList.add('open')}
+shots.forEach(s=>s.onclick=()=>show(vis().indexOf(s)));
+lb.querySelector('.x').onclick=()=>lb.classList.remove('open');
+lb.querySelector('.pv').onclick=e=>{e.stopPropagation();show(li-1)};lb.querySelector('.nx').onclick=e=>{e.stopPropagation();show(li+1)};
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('open')};
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowLeft')show(li-1);if(e.key==='ArrowRight')show(li+1)});
+
+</script>
+</body>
+</html>
